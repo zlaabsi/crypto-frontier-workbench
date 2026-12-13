@@ -22,9 +22,9 @@ function BuilderPage() {
   return (
     <div className="page-wide">
       <GlossScope>
-        <h1 className="page-title">Halo MoE & Soup Config Builder</h1>
+        <h1 className="page-title"><Gloss>Halo MoE & Soup Config Builder</Gloss></h1>
         <p className="mt-0" style={{ marginBottom: "var(--content-gap)" }}>
-          <Gloss>Every point of the first chart is a checkpoint that was evaluated; the second section compares two reinforcement-learning runs; the third gives the command of each training stage.</Gloss>
+          <Gloss>Every point of the first chart is a checkpoint that was evaluated, placed by its expert drift share: the model is a mixture of experts, and only the first fine-tuning stage trains them. The second section compares two reinforcement-learning runs, with and without White Circle in the reward. The third gives the command of each training stage: SFT, DPO, and the weight soups that average two checkpoints.</Gloss>
         </p>
       </GlossScope>
       <GlossScope>

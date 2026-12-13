@@ -24,14 +24,23 @@ export const Route = createFileRoute("/arena")({
 
 type Suite = "pqc" | "cb" | "mcq" | "ctf";
 
+const SUITE_LINES: Record<Suite, string> = {
+  pqc: "PQC-Frontier: tasks of post-quantum cryptography in three families, T1, T3 and T4, each run with three seeds.",
+  cb: "CryptoBench: Python snippets to label as vulnerable or safe, each tagged with a CWE; a false alarm is safe code flagged as vulnerable.",
+  mcq: "AICrypto MCQ: the exam, multiple-choice questions on cryptography.",
+  ctf: "AICrypto CTF: capture-the-flag challenges solved by running code in a sandbox, within eight turns.",
+};
+
 function ArenaPage() {
   const [suite, setSuite] = useState<Suite>("cb");
   return (
     <div className="page-wide">
-      <h1 className="page-title">Before / After Trace Arena</h1>
+      <GlossScope>
+      <h1 className="page-title"><Gloss>Before / After Trace Arena</Gloss></h1>
       <p className="mt-0" style={{ marginBottom: "var(--content-gap)" }}>
         <Gloss>Base is the model as Google released it; V1 to V4 are the checkpoints saved at the end of each generation of post-training. Each suite below is a fixed set of test items.</Gloss>
       </p>
+      </GlossScope>
       <div className="mb-6">
         <Seg
           label="Suite"
@@ -46,6 +55,9 @@ function ArenaPage() {
         />
       </div>
       <GlossScope key={suite}>
+        <p className="-mt-4 mb-6" style={{ fontSize: 13, color: "var(--ol-muted)", lineHeight: 1.5 }}>
+          <Gloss>{SUITE_LINES[suite]}</Gloss>
+        </p>
         {suite === "pqc" ? <PqcSuite /> : suite === "cb" ? <CryptoBenchSuite /> : suite === "mcq" ? <McqSuite /> : <CtfSuite />}
       </GlossScope>
       <GlossScope>

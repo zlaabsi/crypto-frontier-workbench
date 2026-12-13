@@ -212,8 +212,10 @@
   .wrap-any { overflow-wrap: anywhere; }
   .chart-ref { stroke: var(--ol-muted); stroke-width: 1px; stroke-dasharray: 4 4; }
   .gl-term {
-    appearance: none; border: 0; border-bottom: 1px dotted var(--ol-muted); border-radius: 0;
+    appearance: none; display: inline; border: 0; border-radius: 0; margin: 0;
     background: none; padding: 0; color: inherit; font: inherit; line-height: inherit; cursor: help;
+    text-decoration: underline dotted var(--ol-muted); text-decoration-thickness: 1px; text-underline-offset: 3px;
+    vertical-align: baseline;
   }
   .gl-popover {
     position: fixed; z-index: 1000; width: max-content; max-width: min(320px, calc(100vw - 24px));

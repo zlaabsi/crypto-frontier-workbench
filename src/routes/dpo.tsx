@@ -68,11 +68,11 @@ function DpoPage() {
   return (
     <div className="page-wide">
       <GlossScope>
-        <h1 className="page-title">Causal DPO & White Circle Explorer</h1>
+        <h1 className="page-title"><Gloss>Causal DPO & White Circle Explorer</Gloss></h1>
         <p className="mt-0 mb-4">
           <Gloss>{`${fmt(dpo.sample_count)} of the ${fmt(dpo.total_pairs)} preference pairs of `}</Gloss>
           <a className="tc-link" href={DATASET_URL}>{fmt(dpo.dataset_repo)}</a>
-          <Gloss>. Both continuations start from the same conversation prefix, so each pair isolates one decision.</Gloss>
+          <Gloss>. Both continuations start from the same conversation prefix, so each pair isolates one decision. DPO, direct preference optimisation, trains on such pairs; the rejected side of some of them is an episode flagged by a White Circle policy.</Gloss>
         </p>
       </GlossScope>
       {pairs.length === 0 ? (
