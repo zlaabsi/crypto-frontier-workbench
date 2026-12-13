@@ -5,7 +5,7 @@ import { EmptyState } from "../SiteShell";
 
 export function Figure({ n, caption, children }: { n: number; caption: React.ReactNode; children: React.ReactNode }) {
   return (
-    <figure className="mx-0 my-6">
+    <figure className="mx-0 mt-6 mb-3">
       <div className="figure-stage p-4">{children}</div>
       <figcaption className="fig-caption"><b>Figure {n}.</b> {caption}</figcaption>
     </figure>
@@ -43,7 +43,7 @@ export function SuitesFigure() {
         return (
           <div key={s.title} className="min-w-0">
             <h3 className="m-0 text-[15px] font-semibold">{s.title}</h3>
-            <p className="m-0 mb-2 text-[13px] leading-snug text-ol-muted">{s.desc}</p>
+            <p className="suite-desc m-0 mb-2 text-[13px] leading-snug text-ol-muted">{s.desc}</p>
             <div className="relative">
               <div className="grid items-center gap-x-2 gap-y-1.5" style={{ gridTemplateColumns: "34px minmax(0,1fr) 48px" }}>
                 {gens.map((g) => (

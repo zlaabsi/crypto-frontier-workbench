@@ -98,6 +98,10 @@
 @layer components {
   .page-main { max-width: var(--main-width); margin: 0 auto; padding: var(--gap); }
   .page-wide { max-width: var(--wide-width); margin: 0 auto; padding: var(--gap); }
+  .page-main > p { margin: 0 0 var(--content-gap); }
+  .page-main > ul, .page-main > ol { margin: 0 0 var(--content-gap); }
+  .page-main > ul > li + li, .page-main > ol > li + li { margin-top: 6px; }
+  .suite-desc { min-height: 2.75em; }
   .page-title { font-size: 40px; line-height: 1.2; font-weight: 700; margin: 0 0 var(--content-gap); }
   .section-h2 {
     font-size: 36px; line-height: 1.25; font-weight: 600;
@@ -175,6 +179,8 @@
   .ph { color: var(--ol-muted); }
   .data-table tr[aria-selected="true"] td { background: var(--ol-panel); }
   .data-table th button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+  .data-table.gen-table th, .data-table.gen-table td { padding-left: 8px; padding-right: 8px; }
+  .data-table.gen-table .col-long { white-space: normal; min-width: 130px; }
   details > summary { cursor: pointer; }
   .icon-toggle {
     display: inline-grid; place-items: center; padding: 4px; border: 0; background: none;

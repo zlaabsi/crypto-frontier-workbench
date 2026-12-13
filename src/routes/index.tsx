@@ -37,7 +37,7 @@ function ToolRow({ to, title, text, open, mini }: { to: "/arena" | "/dpo" | "/bu
         <p className="mb-2 mt-2">{text}</p>
         <Link to={to} className="tc-link">{open}</Link>
       </div>
-      <div className="figure-stage min-w-0 p-3">{mini}</div>
+      <div className="figure-stage min-w-0 p-3" style={{ alignSelf: "start" }}>{mini}</div>
     </div>
   );
 }
@@ -138,11 +138,11 @@ function Home() {
         <EmptyState>No generation results in benchmarks.json.</EmptyState>
       ) : (
         <div className="table-scroll">
-          <table className="data-table">
+          <table className="data-table gen-table">
             <thead>
               <tr>
                 <th scope="col">Model</th>
-                <th scope="col" className="!text-left">What it is</th>
+                <th scope="col" className="col-long !text-left">What it is</th>
                 <th scope="col">PQC</th>
                 <th scope="col">General</th>
                 <th scope="col">CryptoBench</th>
@@ -157,7 +157,7 @@ function Home() {
                     <span className="mr-2 inline-block h-2 w-2 rounded-full align-middle" style={{ background: `var(--c-${g.id})` }} aria-hidden />
                     {fmt(g.name ?? g.id)}
                   </td>
-                  <td className="!text-left">{fmt(g.long)}</td>
+                  <td className="col-long !text-left">{fmt(g.long)}</td>
                   <td>{fmt(g.pqc?.mean, 2)} ± {fmt(g.pqc?.std, 2)}</td>
                   <td>{fmt(g.general?.overall, 2)}</td>
                   <td>{fmt(g.cb?.acc, 2)}</td>
@@ -169,7 +169,7 @@ function Home() {
           </table>
         </div>
       )}
-      <p className="text-[15px] text-text-secondary">
+      <p className="mt-3 text-[15px] text-text-secondary">
         PQC is the mean and standard deviation over three seeds on the frozen test split. Scores of the ablation matrix in the Config Builder are
         measured on the validation split.
       </p>
