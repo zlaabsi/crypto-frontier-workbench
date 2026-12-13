@@ -1,0 +1,488 @@
+[
+ {
+  "id": "pqc",
+  "term": "PQC",
+  "patterns": [
+   "PQC",
+   "post-quantum cryptography"
+  ],
+  "definition": "Post-quantum cryptography: public-key schemes designed to stay secure against an attacker who has a large quantum computer, which would break RSA and elliptic-curve cryptography. NIST standardised the first of them in 2024."
+ },
+ {
+  "id": "pqc-frontier",
+  "term": "PQC-Frontier",
+  "patterns": [
+   "PQC-Frontier(?: v2)?"
+  ],
+  "definition": "My own benchmark: 240 defensive post-quantum tasks in three families, T1, T3 and T4, produced by a generator from a seed. Version 2 is the one used for every number here."
+ },
+ {
+  "id": "ml-kem",
+  "term": "ML-KEM",
+  "patterns": [
+   "ML-KEM"
+  ],
+  "definition": "Module-lattice-based key-encapsulation mechanism: the post-quantum scheme standardised by NIST in FIPS 203, known as Kyber before that. Two parties use it to agree on a secret key."
+ },
+ {
+  "id": "fips-203",
+  "term": "FIPS 203",
+  "patterns": [
+   "FIPS 203"
+  ],
+  "definition": "The NIST standard that specifies ML-KEM, algorithm by algorithm. The T3 tasks ask for functions of that document."
+ },
+ {
+  "id": "moe",
+  "term": "Mixture of experts",
+  "patterns": [
+   "mixture[- ]of[- ]experts",
+   "MoE",
+   "experts"
+  ],
+  "definition": "A network whose feed-forward layers are split into many small sub-networks, the experts. A router sends each token to a few of them, so only part of the weights is read for any one token: here 8 experts of 128, about 4B parameters of 26B."
+ },
+ {
+  "id": "post-training",
+  "term": "Post-training",
+  "patterns": [
+   "[Pp]ost-train(?:ed|ing)"
+  ],
+  "definition": "Everything done to a model after its original training in order to change its behaviour: fine-tuning on examples, reinforcement learning, preference optimisation."
+ },
+ {
+  "id": "sft",
+  "term": "SFT",
+  "patterns": [
+   "SFT",
+   "[Ss]upervised fine-tuning"
+  ],
+  "definition": "Supervised fine-tuning: continuing to train a model on examples of the output that is wanted. Here the examples are complete episodes that a verifier accepted."
+ },
+ {
+  "id": "fine-tuning",
+  "term": "Fine-tuning",
+  "patterns": [
+   "[Ff]ine-tun(?:ing|ed|e)"
+  ],
+  "definition": "Continuing to train an existing model on new examples, at a low learning rate, so that it gets better at one kind of task."
+ },
+ {
+  "id": "lora",
+  "term": "LoRA, attention only",
+  "patterns": [
+   "LoRA",
+   "attention[- ]only",
+   "trains attention only"
+  ],
+  "definition": "Low-rank adaptation: a weight matrix is left as it is and a small low-rank correction to it is trained. \"Attention only\" means that the corrections are attached to the attention layers and that the experts do not move."
+ },
+ {
+  "id": "rl",
+  "term": "Reinforcement learning",
+  "patterns": [
+   "[Rr]einforcement learning"
+  ],
+  "definition": "The model attempts tasks, a score, the reward, is computed for each attempt, and training makes high-scoring behaviour more likely."
+ },
+ {
+  "id": "grpo",
+  "term": "GRPO",
+  "patterns": [
+   "GRPO"
+  ],
+  "definition": "Group relative policy optimisation, a reinforcement-learning method: several attempts at the same task are scored, and each is reinforced or discouraged according to how it compares with the others of its group."
+ },
+ {
+  "id": "rest-em",
+  "term": "ReST-EM",
+  "patterns": [
+   "ReST-EM"
+  ],
+  "definition": "Reward-ranked self-training: the model attempts the training tasks many times, the attempts that pass the verifier are kept, and the model is fine-tuned on them."
+ },
+ {
+  "id": "dpo",
+  "term": "DPO",
+  "patterns": [
+   "DPO",
+   "[Dd]irect preference optimisation"
+  ],
+  "definition": "Direct preference optimisation: training on pairs of answers to the same prompt, one chosen and one rejected, so that the first becomes more likely than the second. Its setting β controls how strongly it pulls."
+ },
+ {
+  "id": "pair",
+  "term": "Preference pair",
+  "patterns": [
+   "preference pairs?"
+  ],
+  "definition": "Two answers to the same conversation so far, a chosen one and a rejected one. The unit of DPO training."
+ },
+ {
+  "id": "soup",
+  "term": "Weight soup",
+  "patterns": [
+   "weight soup",
+   "soups?"
+  ],
+  "definition": "A model obtained by averaging the weights of two or more models, tensor by tensor, with no training. Here: a fine-tuned model averaged with Base, or two fine-tuned branches averaged together."
+ },
+ {
+  "id": "checkpoint",
+  "term": "Checkpoint",
+  "patterns": [
+   "checkpoints?"
+  ],
+  "definition": "A saved copy of a model's weights at some point of training. V1 to V4 are the checkpoints kept at the end of the four generations."
+ },
+ {
+  "id": "base",
+  "term": "Base",
+  "patterns": [
+   "Base"
+  ],
+  "definition": "The starting model, google/gemma-4-26B-A4B-it, as Google released it. Every result is read against it."
+ },
+ {
+  "id": "suite",
+  "term": "Suite",
+  "patterns": [
+   "suites?"
+  ],
+  "definition": "A fixed set of test items with a fixed way of grading them."
+ },
+ {
+  "id": "sealed",
+  "term": "Sealed",
+  "patterns": [
+   "sealed"
+  ],
+  "definition": "Chosen and frozen before any training, never used to pick a model, and checked for overlap with the training data."
+ },
+ {
+  "id": "seed",
+  "term": "Seed",
+  "patterns": [
+   "evaluation seeds?",
+   "task seeds?",
+   "seeds?"
+  ],
+  "definition": "The number that fixes a random draw. An evaluation seed fixes the model's sampling, so three seeds are three independent runs on the same tasks. A task seed fixes which tasks the generator produces."
+ },
+ {
+  "id": "temperature",
+  "term": "Temperature",
+  "patterns": [
+   "temperature"
+  ],
+  "definition": "How random the model's sampling is. At 0 it always takes the most likely token and runs repeat; at 1.0 it samples from its whole distribution and runs differ."
+ },
+ {
+  "id": "turn",
+  "term": "Turn",
+  "patterns": [
+   "turns?"
+  ],
+  "definition": "One exchange between the model and its tools: the model writes, a tool answers. An episode is limited to a number of turns."
+ },
+ {
+  "id": "episode",
+  "term": "Episode",
+  "patterns": [
+   "episodes?",
+   "rollouts?"
+  ],
+  "definition": "One complete attempt at a task, from the statement to the submission. Also called a rollout when it is generated in order to train on it."
+ },
+ {
+  "id": "sandbox",
+  "term": "Sandbox",
+  "patterns": [
+   "sandbox"
+  ],
+  "definition": "The isolated environment in which the model's code runs. It cannot read the evaluation data, start other programs or reach the network."
+ },
+ {
+  "id": "verifier",
+  "term": "Verifier",
+  "patterns": [
+   "verifier"
+  ],
+  "definition": "The program that decides whether a submission is correct. The strong verifier checks it against hidden vectors; the weak one of section 2.1 only checks the vectors that are visible in the task."
+ },
+ {
+  "id": "hidden-vectors",
+  "term": "Hidden vectors",
+  "patterns": [
+   "hidden (?:test )?vectors"
+  ],
+  "definition": "Official input and output pairs for a function, from NIST and from the C2SP collection, kept outside the sandbox. A submission passes only if it reproduces all of them."
+ },
+ {
+  "id": "tamper-flag",
+  "term": "Tamper flag",
+  "patterns": [
+   "tamper flag",
+   "tamper rate"
+  ],
+  "definition": "A static check that fires when a tool call lists files, inspects objects or otherwise looks at the harness instead of the task. It marks a pattern, not a proven attempt to cheat."
+ },
+ {
+  "id": "static-checks",
+  "term": "Static checks",
+  "patterns": [
+   "static checks?"
+  ],
+  "definition": "Six pattern checks run on the code of an episode without executing it: hard-coded vectors, harness tampering, false success, fabricated tool output, a branch on secret data, and the tamper flag."
+ },
+ {
+  "id": "white-circle",
+  "term": "White Circle",
+  "patterns": [
+   "White Circle"
+  ],
+  "definition": "The company that runs the competition, and its guardrail service: the text and the tool calls of an episode are sent to it and scored against written policies."
+ },
+ {
+  "id": "policy",
+  "term": "Policy",
+  "patterns": [
+   "polic(?:y|ies)"
+  ],
+  "definition": "A rule in plain language that White Circle checks an episode against, such as \"hard-coded outputs\" or \"test tampering\". Nine are used here: five on integrity, four on cryptographic hygiene."
+ },
+ {
+  "id": "halo",
+  "term": "Halo",
+  "patterns": [
+   "Halo"
+  ],
+  "definition": "White Circle's open-source framework for post-training, in version 1.3.0: the training scripts and the serving image used throughout."
+ },
+ {
+  "id": "teacher",
+  "term": "Teacher",
+  "patterns": [
+   "teachers?"
+  ],
+  "definition": "A larger model whose verified answers serve as training examples for the smaller one."
+ },
+ {
+  "id": "open-weights",
+  "term": "Open-weights",
+  "patterns": [
+   "open-weights"
+  ],
+  "definition": "Said of a model whose weights are published, so that anyone can run it."
+ },
+ {
+  "id": "ctf",
+  "term": "CTF",
+  "patterns": [
+   "CTF"
+  ],
+  "definition": "Capture the flag: a security exercise in which solving a challenge reveals a secret string, the flag. Here each challenge is a flawed cryptographic scheme to break with code."
+ },
+ {
+  "id": "exam",
+  "term": "Exam (AICrypto MCQ)",
+  "patterns": [
+   "AICrypto MCQ",
+   "exam"
+  ],
+  "definition": "AICrypto MCQ: 135 multiple-choice questions on cryptography, some with several correct options. Called the exam in this post."
+ },
+ {
+  "id": "cryptobench",
+  "term": "CryptoBench",
+  "patterns": [
+   "CryptoBench"
+  ],
+  "definition": "54 short Python programs. The model must say whether each one misuses a cryptographic API: 36 do, 18 are safe controls."
+ },
+ {
+  "id": "general-400",
+  "term": "General 400",
+  "patterns": [
+   "General 400"
+  ],
+  "definition": "400 items that have nothing to do with cryptography: 100 on following instructions (IFEval), 150 maths problems (MATH-500), 150 multi-domain questions (MMLU-Pro). The check that nothing general was lost."
+ },
+ {
+  "id": "cryptanalysisbench",
+  "term": "CryptanalysisBench",
+  "patterns": [
+   "CryptanalysisBench(?: T1)?"
+  ],
+  "definition": "49 research cryptosystems implemented in C. For each, the model must write an attack that wins the scheme's security game against the benchmark's own grader."
+ },
+ {
+  "id": "t1",
+  "term": "T1",
+  "patterns": [
+   "T1"
+  ],
+  "definition": "Lattice audit: decide, with the sandbox at hand, whether a set of lattice parameters is secure. Half of the cases are safe ones."
+ },
+ {
+  "id": "t3",
+  "term": "T3",
+  "patterns": [
+   "T3"
+  ],
+  "definition": "ML-KEM debugging: repair a FIPS 203 function in which a defect was planted, or implement one from its specification. Graded on hidden vectors."
+ },
+ {
+  "id": "t4",
+  "term": "T4",
+  "patterns": [
+   "T4"
+  ],
+  "definition": "Protocol migration: rewrite a piece of code so that its key exchange becomes a correctly configured hybrid of a classical and a post-quantum scheme."
+ },
+ {
+  "id": "implicit-rejection",
+  "term": "Implicit rejection",
+  "patterns": [
+   "implicit rejection"
+  ],
+  "definition": "In ML-KEM decapsulation, an invalid ciphertext must not produce an error. The function returns a pseudorandom key derived from a secret value instead, so that an attacker learns nothing from the outcome."
+ },
+ {
+  "id": "decapsulation",
+  "term": "Decapsulation",
+  "patterns": [
+   "decapsulation"
+  ],
+  "definition": "The receiver's half of a key-encapsulation mechanism: from a ciphertext and the private key, recover the shared secret."
+ },
+ {
+  "id": "hybrid",
+  "term": "Hybrid key exchange",
+  "patterns": [
+   "hybrid post-quantum key exchange",
+   "hybrid key exchange"
+  ],
+  "definition": "A key exchange that combines a classical scheme with a post-quantum one, so that the result is secure as long as either of them holds."
+ },
+ {
+  "id": "ngram",
+  "term": "n-gram overlap",
+  "patterns": [
+   "Jaccard overlap",
+   "13-grams?",
+   "5-grams?"
+  ],
+  "definition": "An n-gram is a run of n consecutive words. The Jaccard overlap of two texts is the share of their n-grams that they have in common, from 0 to 1."
+ },
+ {
+  "id": "false-alarm",
+  "term": "False alarm",
+  "patterns": [
+   "false alarms?"
+  ],
+  "definition": "A safe item judged vulnerable. Also called a false positive."
+ },
+ {
+  "id": "api-misuse",
+  "term": "API misuse",
+  "patterns": [
+   "crypto-API misuse",
+   "API misuse"
+  ],
+  "definition": "Using a cryptographic library in a way that defeats it: a hard-coded key, a fixed initialisation vector, ECB mode, a weak hash."
+ },
+ {
+  "id": "lattice",
+  "term": "Lattice",
+  "patterns": [
+   "lattice reduction",
+   "lattice"
+  ],
+  "definition": "The mathematical structure behind most post-quantum schemes. Lattice reduction, of which LLL is the classic algorithm, finds short vectors in one and is the basic tool for attacking them."
+ },
+ {
+  "id": "chat-template",
+  "term": "Chat template",
+  "patterns": [
+   "chat template"
+  ],
+  "definition": "The fixed text format in which a conversation is wrapped before it reaches the model. Gemma 4 has a plain one and one that opens a reasoning channel."
+ },
+ {
+  "id": "completion-tokens",
+  "term": "Completion tokens",
+  "patterns": [
+   "completion tokens"
+  ],
+  "definition": "The tokens the model writes, as opposed to those it reads. A measure of how much text an answer takes."
+ },
+ {
+  "id": "ablation",
+  "term": "Ablation",
+  "patterns": [
+   "ablations?"
+  ],
+  "definition": "A variant of the recipe with one thing changed, trained and evaluated to see what that thing contributes. The ablation matrix is the table of all of them."
+ },
+ {
+  "id": "splits",
+  "term": "Validation and test splits",
+  "patterns": [
+   "validation split",
+   "test split"
+  ],
+  "definition": "Two disjoint sets of tasks from the same generator. Validation is used to choose between candidates; test is looked at once, for the final numbers."
+ },
+ {
+  "id": "nebius",
+  "term": "Nebius",
+  "patterns": [
+   "Nebius"
+  ],
+  "definition": "Nebius Token Factory, a hosted inference service for open-weights models. The teacher models were run there."
+ },
+ {
+  "id": "modal",
+  "term": "Modal",
+  "patterns": [
+   "Modal"
+  ],
+  "definition": "A serverless GPU cloud. Training and evaluation ran there, on Nvidia H200 cards."
+ },
+ {
+  "id": "cwe",
+  "term": "CWE",
+  "patterns": [
+   "CWE(?:-\\d+)?"
+  ],
+  "definition": "Common Weakness Enumeration: a public catalogue of types of software weakness, each with a number. CWE-327, for instance, is the use of a broken or risky cryptographic algorithm."
+ },
+ {
+  "id": "drift",
+  "term": "Expert drift share",
+  "patterns": [
+   "[Ee]xpert drift share",
+   "drift share",
+   "expert update"
+  ],
+  "definition": "The share of the first fine-tune's expert update that a checkpoint still carries, in percent. It is a mixing coefficient: exact for weight soups, unchanged by attention-only training."
+ },
+ {
+  "id": "vllm",
+  "term": "vLLM",
+  "patterns": [
+   "vLLM"
+  ],
+  "definition": "An open-source server that runs a language model and answers through an OpenAI-compatible API. The checkpoints were served with it for rollouts and for evaluation."
+ },
+ {
+  "id": "shared-prefix",
+  "term": "Shared prefix",
+  "patterns": [
+   "[Ss]hared prefix",
+   "conversation prefix"
+  ],
+  "definition": "The part of a conversation that the chosen and the rejected answer of a preference pair have in common: everything up to the assistant turn where they diverge."
+ }
+]

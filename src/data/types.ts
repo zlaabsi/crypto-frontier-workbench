@@ -73,3 +73,5 @@ export interface HaloRecipes {
   eval_command_native?: string; serve_command?: string; stages?: Stage[];
   white_circle_policies?: { group?: string; policies?: string[] }[];
 }
+
+export interface GlossaryEntry { id: string; term: string; patterns: string[]; definition: string }

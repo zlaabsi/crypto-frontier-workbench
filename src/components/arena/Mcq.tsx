@@ -4,6 +4,7 @@ import { Columns, ModelColumn } from "../Seg";
 import { Tex } from "../Tex";
 import { TranscriptBlock } from "../Transcript";
 import { UnitGrid } from "../UnitGrid";
+import { Gloss } from "../Glossary";
 
 const letters = (xs: number[] | undefined) => (xs ?? []).map((i) => String.fromCharCode(65 + i)).join(", ");
 const DIFF_MODELS = ["base", "v3", "v4"] as const;
@@ -30,12 +31,12 @@ export function McqSuite() {
   const diffs = traces.aicrypto_mcq_diffs ?? [];
   return (
     <div className="flex flex-col gap-4">
-      <p className="meta m-0">Question text is not redistributed here; only the end of each answer is kept.</p>
+      <p className="meta m-0"><Gloss>Question text is not redistributed here; only the end of each answer is kept.</Gloss></p>
       {rows.length === 0 || list.length === 0 ? (
         <EmptyState>No MCQ results in items.json.</EmptyState>
       ) : (
         <div className="figure-stage p-4">
-          <p className="meta m-0 mb-2">{list.length} questions, filled when answered correctly.</p>
+          <p className="meta m-0 mb-2"><Gloss>{`${list.length} questions, filled when answered correctly.`}</Gloss></p>
           <UnitGrid rows={rows} ariaLabel="MCQ results per model" labelWidth={130} />
           {thinking ? <p className="meta m-0 mt-2">With thinking on, Base left {fmt(thinking["no_answer"])} of the {list.length} questions unanswered.</p> : null}
         </div>

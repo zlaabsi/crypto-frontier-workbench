@@ -7,6 +7,7 @@ import { LiveReply } from "@/components/arena/EndpointPanel";
 import { Seg } from "@/components/Seg";
 import { EmptyState } from "@/components/SiteShell";
 import { parseToolArgs, Transcript, TranscriptBlock } from "@/components/Transcript";
+import { Gloss, GlossaryDetails, GlossScope } from "@/components/Glossary";
 
 export const Route = createFileRoute("/dpo")({
   head: () => ({
@@ -66,12 +67,14 @@ function DpoPage() {
 
   return (
     <div className="page-wide">
-      <h1 className="page-title">Causal DPO & White Circle Explorer</h1>
-      <p className="mt-0 mb-4">
-        {fmt(dpo.sample_count)} of the {fmt(dpo.total_pairs)} preference pairs of{" "}
-        <a className="tc-link" href={DATASET_URL}>{fmt(dpo.dataset_repo)}</a>.{" "}
-        Both continuations start from the same conversation prefix, so each pair isolates one decision.
-      </p>
+      <GlossScope>
+        <h1 className="page-title">Causal DPO & White Circle Explorer</h1>
+        <p className="mt-0 mb-4">
+          <Gloss>{`${fmt(dpo.sample_count)} of the ${fmt(dpo.total_pairs)} preference pairs of `}</Gloss>
+          <a className="tc-link" href={DATASET_URL}>{fmt(dpo.dataset_repo)}</a>
+          <Gloss>. Both continuations start from the same conversation prefix, so each pair isolates one decision.</Gloss>
+        </p>
+      </GlossScope>
       {pairs.length === 0 ? (
         <EmptyState>No pairs in dpo_pairs_sample.json.</EmptyState>
       ) : (
@@ -144,19 +147,22 @@ function DpoPage() {
           </div>
         </>
       )}
-      <h2 className="section-h2">White Circle policies</h2>
-      <p>Policies are not attributed to individual pairs in this sample.</p>
-      {(halo.white_circle_policies ?? []).length === 0 ? <EmptyState>No policies in halo_recipes.json.</EmptyState> : null}
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        {(halo.white_circle_policies ?? []).map((g, i) => (
-          <div key={i}>
-            <h3 className="m-0 mb-1 text-[16px] font-semibold">{g.group ?? "\u2013"}</h3>
-            <ul className="m-0 pl-5 text-[15px]">
-              {(g.policies ?? []).map((p) => <li key={p}>{p}</li>)}
-            </ul>
-          </div>
-        ))}
-      </div>
+      <GlossScope>
+        <h2 className="section-h2">White Circle policies</h2>
+        <p><Gloss>Policies are not attributed to individual pairs in this sample.</Gloss></p>
+        {(halo.white_circle_policies ?? []).length === 0 ? <EmptyState>No policies in halo_recipes.json.</EmptyState> : null}
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          {(halo.white_circle_policies ?? []).map((g, i) => (
+            <div key={i}>
+              <h3 className="m-0 mb-1 text-[16px] font-semibold">{g.group ?? "\u2013"}</h3>
+              <ul className="m-0 pl-5 text-[15px]">
+                {(g.policies ?? []).map((p) => <li key={p}>{p}</li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </GlossScope>
+      <GlossaryDetails />
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AbSection } from "@/components/builder/AbChart";
 import { AblationExplorer } from "@/components/builder/Ablations";
 import { ConfigBuilder } from "@/components/builder/ConfigBuilder";
+import { Gloss, GlossaryDetails, GlossScope } from "@/components/Glossary";
 
 export const Route = createFileRoute("/builder")({
   head: () => ({
@@ -20,13 +21,25 @@ export const Route = createFileRoute("/builder")({
 function BuilderPage() {
   return (
     <div className="page-wide">
-      <h1 className="page-title">Halo MoE & Soup Config Builder</h1>
-      <h2 className="section-h2">Ablation explorer</h2>
-      <AblationExplorer />
-      <h2 className="section-h2">Reward-hacking A/B</h2>
-      <AbSection />
-      <h2 className="section-h2">Config builder</h2>
-      <ConfigBuilder />
+      <GlossScope>
+        <h1 className="page-title">Halo MoE & Soup Config Builder</h1>
+        <p className="mt-0" style={{ marginBottom: "var(--content-gap)" }}>
+          <Gloss>Every point of the first chart is a checkpoint that was evaluated; the second section compares two reinforcement-learning runs; the third gives the command of each training stage.</Gloss>
+        </p>
+      </GlossScope>
+      <GlossScope>
+        <h2 className="section-h2">Ablation explorer</h2>
+        <AblationExplorer />
+      </GlossScope>
+      <GlossScope>
+        <h2 className="section-h2">Reward-hacking A/B</h2>
+        <AbSection />
+      </GlossScope>
+      <GlossScope>
+        <h2 className="section-h2">Config builder</h2>
+        <ConfigBuilder />
+      </GlossScope>
+      <GlossaryDetails />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { benchmarks, fmt, type Step } from "@/data";
 import { EmptyState } from "../SiteShell";
 import { Seg } from "../Seg";
+import { Gloss } from "../Glossary";
 
 type Metric = "tamper" | "pass" | "vector" | "turns" | "flagged" | "scored";
 const GUARDED_ONLY: Metric[] = ["flagged", "scored"];
@@ -93,7 +94,7 @@ export function AbSection() {
         />
         <Seg label="Chart mode" value={byPolicy ? "p" : "m"} onChange={(v) => setByPolicy(v === "p")} options={[{ value: "m", label: "Metric" }, { value: "p", label: "By policy" }]} />
       </div>
-      {GUARDED_ONLY.includes(metric) && !byPolicy ? <p className="meta m-0">{metric} exists for the guarded arm only.</p> : null}
+      {GUARDED_ONLY.includes(metric) && !byPolicy ? <p className="meta m-0"><Gloss>{`${metric} exists for the guarded arm only.`}</Gloss></p> : null}
       <div className="figure-stage p-2">
         {byPolicy ? (
           policyKeys.length === 0 ? <EmptyState>No per-policy values in the guarded arm.</EmptyState> : (
@@ -133,7 +134,7 @@ export function AbSection() {
           </table>
         </div>
       )}
-      {heldout?.wc_general !== undefined ? <p className="m-0 text-[14px]">General score of the guarded run: {fmt(heldout.wc_general, 2)}</p> : null}
+      {heldout?.wc_general !== undefined ? <p className="m-0 text-[14px]"><Gloss>{`General score of the guarded run: ${fmt(heldout.wc_general, 2)}`}</Gloss></p> : null}
     </div>
   );
 }

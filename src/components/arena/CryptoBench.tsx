@@ -3,6 +3,7 @@ import { items, nameOf, orderedKeys, traces, type CbAnswer } from "@/data";
 import { EmptyState } from "../SiteShell";
 import { Columns, ModelColumn, Seg } from "../Seg";
 import { TranscriptBlock } from "../Transcript";
+import { Gloss } from "../Glossary";
 
 type Filter = "all" | "disagree" | "fa" | "miss";
 type CbModel = { pred?: (0 | 1)[]; say?: string[] | null };
@@ -44,7 +45,7 @@ export function CryptoBenchSuite() {
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="meta m-0">Snippet source code is not redistributed here.</p>
+      <p className="meta m-0"><Gloss>Snippet source code is not redistributed here.</Gloss></p>
       <div className="flex flex-wrap gap-x-5 gap-y-1 text-[13px]">
         {keys.map((m) => {
           const n = list.length;

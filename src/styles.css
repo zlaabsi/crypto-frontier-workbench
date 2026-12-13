@@ -211,4 +211,24 @@
   .fig-caption b { color: var(--ol-ink); }
   .wrap-any { overflow-wrap: anywhere; }
   .chart-ref { stroke: var(--ol-muted); stroke-width: 1px; stroke-dasharray: 4 4; }
+  .gl-term {
+    appearance: none; border: 0; border-bottom: 1px dotted var(--ol-muted); border-radius: 0;
+    background: none; padding: 0; color: inherit; font: inherit; line-height: inherit; cursor: help;
+  }
+  .gl-popover {
+    position: fixed; z-index: 1000; width: max-content; max-width: min(320px, calc(100vw - 24px));
+    max-height: calc(100vh - 24px); overflow: auto; overflow-wrap: anywhere;
+    padding: 10px 13px 11px; background: var(--theme-bg); color: var(--theme-text);
+    border: 1px solid var(--theme-border); border-radius: 6px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.14);
+    font-size: 14px; line-height: 1.5;
+  }
+  .gl-popover[data-pinned="true"] { border-color: var(--theme-accent-secondary); }
+  .gl-popover-term { display: block; margin-bottom: 2px; color: var(--tc-head); }
+  .glossary-entries { display: flex; flex-direction: column; gap: 10px; margin: 16px 0 0; font-size: 15px; line-height: 1.55; }
+  .glossary-entry { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px; }
+  .glossary-entry dt { color: var(--tc-head); font-weight: 700; }
+  .glossary-entry dd { margin: 0; }
+  @media (max-width: 639px) {
+    .glossary-entry { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  }
 }

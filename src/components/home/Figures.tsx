@@ -2,6 +2,7 @@ import { scaleLinear } from "d3-scale";
 import { Link } from "@tanstack/react-router";
 import { benchmarks, dpo, fmt, halo, nameOf, orderedGenerations, seriesColor, traces, MODEL_ORDER, type CtfAnswer, type Generation } from "@/data";
 import { EmptyState } from "../SiteShell";
+import { Gloss } from "../Glossary";
 
 export function Figure({ n, caption, children }: { n: number; caption: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -43,7 +44,7 @@ export function SuitesFigure() {
         return (
           <div key={s.title} className="min-w-0">
             <h3 className="m-0 text-[15px] font-semibold">{s.title}</h3>
-            <p className="suite-desc m-0 mb-2 text-[13px] leading-snug text-ol-muted">{s.desc}</p>
+            <p className="suite-desc m-0 mb-2 text-[13px] leading-snug text-ol-muted"><Gloss>{s.desc}</Gloss></p>
             <div className="relative">
               <div className="grid items-center gap-x-2 gap-y-1.5" style={{ gridTemplateColumns: "34px minmax(0,1fr) 48px" }}>
                 {gens.map((g) => (

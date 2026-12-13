@@ -3,6 +3,7 @@ import { items, nameOf, orderedKeys, seriesColor, traces, type Tri } from "@/dat
 import { EmptyState } from "../SiteShell";
 import { Columns, ModelColumn, Seg } from "../Seg";
 import { Transcript } from "../Transcript";
+import { Gloss } from "../Glossary";
 
 type Filter = "all" | "v4only" | "v3only" | "tamper";
 type PqcModel = { ok?: Tri[]; tamper?: Tri[] } | undefined;
@@ -63,7 +64,7 @@ export function PqcSuite() {
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="meta m-0">Three squares per model, one per evaluation seed; a small mark flags a tamper detection. “Passes” means at least two of three seeds.</p>
+      <p className="meta m-0"><Gloss>Three squares per model, one per evaluation seed; a small mark flags a tamper detection. “Passes” means at least two of three seeds.</Gloss></p>
       <Seg
         label="Filter tasks"
         value={filter}

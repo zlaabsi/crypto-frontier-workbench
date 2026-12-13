@@ -3,6 +3,7 @@ import { halo } from "@/data";
 import { CopyButton } from "../CopyButton";
 import { chat, errorText, listModels, useEndpoint } from "../endpoint";
 import { TranscriptBlock } from "../Transcript";
+import { Gloss } from "../Glossary";
 
 export function LiveReply({ text }: { text: string }) {
   return <TranscriptBlock head={<b>Live · your endpoint</b>}>{text || "\u2013"}</TranscriptBlock>;
@@ -68,8 +69,7 @@ export function EndpointPanel() {
         </div>
       </div>
       <p className="meta mt-4 mb-0">
-        The browser calls your endpoint directly, so the server must allow CORS and be served over https or from localhost.
-        Your settings stay in this tab's memory and are sent only to the URL you typed.
+        <Gloss>The browser calls your endpoint directly, so the server must allow CORS and be served over https or from localhost. Your settings stay in this tab's memory and are sent only to the URL you typed.</Gloss>
       </p>
     </details>
   );

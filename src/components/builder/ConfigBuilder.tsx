@@ -3,6 +3,7 @@ import { benchmarks, fmt, halo, type Stage } from "@/data";
 import { CopyButton } from "../CopyButton";
 import { EmptyState } from "../SiteShell";
 import { TranscriptBlock } from "../Transcript";
+import { Gloss } from "../Glossary";
 
 type Tok = { t: string; ph?: boolean };
 const lit = (t: string): Tok => ({ t });
@@ -109,7 +110,7 @@ export function ConfigBuilder() {
                     {measured ? (
                       <p className="m-0">{measured.label ?? measured.id}: PQC {fmt(measured.pqc, 2)} · general {fmt(measured.general, 2)} · CryptoBench {fmt(measured.cb, 2)} · MCQ {fmt(measured.mcq, 2)} · CTF {fmt(measured.ctf, 2)} · tamper {fmt(measured.tamper, 2)}</p>
                     ) : <p className="m-0 meta">No matching checkpoint in the ablations.</p>}
-                    <p className="meta m-0 mt-1">{SPLIT_NOTE}</p>
+                    <p className="meta m-0 mt-1"><Gloss>{SPLIT_NOTE}</Gloss></p>
                   </div>
                 ) : <p className="m-0">Not measured. No score is estimated.</p>}
               </div>

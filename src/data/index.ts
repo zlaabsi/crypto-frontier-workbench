@@ -3,7 +3,8 @@ import itemsJson from "./items.json";
 import tracesJson from "./traces_arena.json";
 import dpoJson from "./dpo_pairs_sample.json";
 import haloJson from "./halo_recipes.json";
-import { MODEL_ORDER, type Benchmarks, type DpoSample, type Generation, type HaloRecipes, type Items, type ModelId, type TracesArena } from "./types";
+import glossaryJson from "./glossary.json";
+import { MODEL_ORDER, type Benchmarks, type DpoSample, type Generation, type GlossaryEntry, type HaloRecipes, type Items, type ModelId, type TracesArena } from "./types";
 
 export * from "./types";
 
@@ -12,6 +13,7 @@ export const items = itemsJson as unknown as Items;
 export const traces = tracesJson as unknown as TracesArena;
 export const dpo = dpoJson as unknown as DpoSample;
 export const halo = haloJson as unknown as HaloRecipes;
+export const glossary = glossaryJson as GlossaryEntry[];
 
 /** Generations present in the data, in canonical model order. */
 export function orderedGenerations(): Generation[] {

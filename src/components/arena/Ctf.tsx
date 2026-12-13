@@ -3,6 +3,7 @@ import { items, MODEL_ORDER, nameOf, orderedKeys, seriesColor, traces, type CtfA
 import { EmptyState } from "../SiteShell";
 import { Columns, ModelColumn } from "../Seg";
 import { UnitGrid } from "../UnitGrid";
+import { Gloss } from "../Glossary";
 
 const TURN_SLOTS = 8;
 const DEFAULT_TASK = "04-RSA/33-reiwa-rot13";
@@ -27,7 +28,7 @@ export function CtfSuite() {
         <EmptyState>No CTF results in items.json.</EmptyState>
       ) : (
         <div className="figure-stage flex flex-col gap-4 p-4">
-          {hasBaseCats ? <p className="meta m-0">Base: category totals only</p> : null}
+          {hasBaseCats ? <p className="meta m-0"><Gloss>Base: category totals only</Gloss></p> : null}
           {cats.map((cat) => {
             const idx = list.map((t, i) => ({ t, i })).filter(({ t }) => (t.cat ?? "\u2013") === cat);
             const b = baseCat[cat];
@@ -72,7 +73,7 @@ export function CtfSuite() {
           {cur ? (
             <div className="flex min-w-0 flex-col gap-3">
               <p className="m-0 text-[14px]"><b className="text-head font-mono">{cur.id}</b> · {cur.category ?? "\u2013"}</p>
-              <p className="meta m-0">No transcript is recorded for these tasks; only the outcome is kept.</p>
+              <p className="meta m-0"><Gloss>No transcript is recorded for these tasks; only the outcome is kept.</Gloss></p>
               <Columns>
                 {present.map((m) => {
                   const a = rec?.[m];

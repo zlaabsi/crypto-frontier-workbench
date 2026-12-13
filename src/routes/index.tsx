@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { EmptyState } from "@/components/SiteShell";
 import { LineChart } from "@/components/builder/AbChart";
 import { CtfMini, DpoMini, Figure, ScatterMini, StagesFigure, SuitesFigure } from "@/components/home/Figures";
+import { Gloss, GlossaryDetails, GlossScope } from "@/components/Glossary";
 import { benchmarks, dpo, fmt, halo, orderedGenerations, type Step } from "@/data";
 
 const DESC = "Companion workbench to the Crypto-Frontier writeup: a Gemma 4 mixture-of-experts model post-trained for defensive and post-quantum cryptography.";
@@ -34,7 +35,7 @@ function ToolRow({ to, title, text, open, mini }: { to: "/arena" | "/dpo" | "/bu
     <div className="grid grid-cols-1 gap-5 border-b border-border py-6 md:grid-cols-[minmax(0,1fr)_300px]">
       <div className="min-w-0">
         <Link to={to} className="tc-link text-[18px] font-semibold text-head">{title}</Link>
-        <p className="mb-2 mt-2">{text}</p>
+        <p className="mb-2 mt-2"><Gloss>{text}</Gloss></p>
         <Link to={to} className="tc-link">{open}</Link>
       </div>
       <div className="figure-stage min-w-0 p-3" style={{ alignSelf: "start" }}>{mini}</div>
@@ -70,71 +71,77 @@ function Home() {
 
   return (
     <div className="page-main">
-      <h1 className="page-title mb-2">Crypto-Frontier Workbench</h1>
-      <p className="mt-0 text-[0.9rem] text-text-secondary">
-        Companion to <a className="tc-link" href={WRITEUP}>the writeup</a> · White Circle Halo competition, ft-gemma track · Team lead:{" "}
-        <a className="tc-link" href="https://github.com/zlaabsi">@zlaabsi</a>
-      </p>
+      <GlossScope>
+        <h1 className="page-title mb-2">Crypto-Frontier Workbench</h1>
+        <p className="mt-0 text-[0.9rem] text-text-secondary">
+          <Gloss>Companion to </Gloss><a className="tc-link" href={WRITEUP}>the writeup</a>
+          <Gloss> · White Circle Halo competition, ft-gemma track · Team lead: </Gloss>
+          <a className="tc-link" href="https://github.com/zlaabsi">@zlaabsi</a>
+        </p>
 
-      <p>
-        Crypto-Frontier is a post-trained version of <HfName name={halo.base_model} />, an open-weights language model built as a mixture of experts.
-        Post-training is everything done to a model after its original training. Here it means making the model a better assistant for defensive
-        cryptography, and above all for post-quantum cryptography: the schemes designed to resist an attacker who has a quantum computer. The work
-        was done with White Circle Halo {fmt(halo.halo_version)}.
-      </p>
-      <p>
-        It took four generations. Base is the model as Google released it. V1 to V4 are the checkpoints saved at the end of each generation, and V4
-        is the one submitted, published as <HfName name={halo.submitted_model} />. The aim was a model that is better at this work without being
-        worse at anything else that could be measured.
-      </p>
-      <p>
-        The writeup tells that story. This workbench is where you can check it: open individual answers, read the preference pairs the model was
-        trained on, and rebuild the command of each training stage.
-      </p>
+        <p>
+          <Gloss>Crypto-Frontier is a post-trained version of </Gloss><HfName name={halo.base_model} />
+          <Gloss>{`, an open-weights language model built as a mixture of experts. Post-training is everything done to a model after its original training. Here it means making the model a better assistant for defensive cryptography, and above all for post-quantum cryptography: the schemes designed to resist an attacker who has a quantum computer. The work was done with White Circle Halo ${fmt(halo.halo_version)}.`}</Gloss>
+        </p>
+        <p>
+          <Gloss>It took four generations. Base is the model as Google released it. V1 to V4 are the checkpoints saved at the end of each generation, and V4 is the one submitted, published as </Gloss>
+          <HfName name={halo.submitted_model} />
+          <Gloss>. The aim was a model that is better at this work without being worse at anything else that could be measured.</Gloss>
+        </p>
+        <p>
+          <Gloss>The writeup tells that story. This workbench is where you can check it: open individual answers, read the preference pairs the model was trained on, and rebuild the command of each training stage.</Gloss>
+        </p>
+      </GlossScope>
 
-      <h2 className="section-h2">What was measured</h2>
-      <p>Five suites of test items, each scored for Base and for the four checkpoints.</p>
-      <Figure n={1} caption={<>Score of each checkpoint on the five suites, in percent. The dashed line marks Base. PQC-Frontier is the mean over {fmt(nSeeds)} evaluation seeds on the frozen test split. Source: benchmarks.json.</>}>
-        <SuitesFigure />
-      </Figure>
+      <GlossScope>
+        <h2 className="section-h2">What was measured</h2>
+        <p><Gloss>Five suites of test items, each scored for Base and for the four checkpoints.</Gloss></p>
+        <Figure n={1} caption={<Gloss>{`Score of each checkpoint on the five suites, in percent. The dashed line marks Base. PQC-Frontier is the mean over ${fmt(nSeeds)} evaluation seeds on the frozen test split. Source: benchmarks.json.`}</Gloss>}>
+          <SuitesFigure />
+        </Figure>
+      </GlossScope>
 
-      <h2 className="section-h2">How it was trained</h2>
-      <p>
-        {fmt((halo.stages ?? []).length)} stages lead from Base to V4: supervised fine-tuning, preference optimisation on chosen and rejected answers,
-        and weight soups that mix two checkpoints. Only the first stage trains the experts of the model; the bar below shows, for each stage, the
-        share of that expert update its checkpoint still carries. It is a mixing coefficient: exact for soups, unchanged by attention-only training.
-      </p>
-      <Figure n={2} caption={<>The training stages and the share of the expert update each one carries. Source: halo_recipes.json.</>}>
-        <StagesFigure />
-      </Figure>
-      <Link to="/builder" className="tc-link">Open the Config Builder</Link>
+      <GlossScope>
+        <h2 className="section-h2">How it was trained</h2>
+        <p>
+          <Gloss>{`${fmt((halo.stages ?? []).length)} stages lead from Base to V4: supervised fine-tuning, preference optimisation on chosen and rejected answers, and weight soups that mix two checkpoints. Only the first stage trains the experts of the model; the bar below shows, for each stage, the share of that expert update its checkpoint still carries. It is a mixing coefficient: exact for soups, unchanged by attention-only training.`}</Gloss>
+        </p>
+        <Figure n={2} caption={<Gloss>The training stages and the share of the expert update each one carries. Source: halo_recipes.json.</Gloss>}>
+          <StagesFigure />
+        </Figure>
+        <Link to="/builder" className="tc-link">Open the Config Builder</Link>
+      </GlossScope>
 
-      <h2 className="section-h2">What the guardrail changed</h2>
-      <p>
-        In the first generation, two training runs differed by one thing: whether White Circle policies scored each episode. The chart follows the
-        share of episodes flagged for tampering with the test harness, step by step.
-      </p>
-      <Figure
-        n={3}
-        caption={<>Tampering over the {fmt(nSteps)} training steps. Over the last 15 steps it averages {fmt(wc?.tamper_last15)}% with White Circle and {fmt(nowc?.tamper_last15)}% without; the peaks are {fmt(wc?.tamper_peak)}% and {fmt(nowc?.tamper_peak)}%. Source: benchmarks.json.</>}
-      >
-        {series.length ? <FitChart series={series} /> : null}
-        {series.length ? null : <EmptyState>No A/B arms.</EmptyState>}
-      </Figure>
-      <Link to="/builder" className="tc-link">Open the reward-hacking A/B</Link>
+      <GlossScope>
+        <h2 className="section-h2">What the guardrail changed</h2>
+        <p>
+          <Gloss>In the first generation, two training runs differed by one thing: whether White Circle policies scored each episode. The chart follows the share of episodes flagged for tampering with the test harness, step by step.</Gloss>
+        </p>
+        <Figure
+          n={3}
+          caption={<Gloss>{`Tampering over the ${fmt(nSteps)} training steps. Over the last 15 steps it averages ${fmt(wc?.tamper_last15)}% with White Circle and ${fmt(nowc?.tamper_last15)}% without; the peaks are ${fmt(wc?.tamper_peak)}% and ${fmt(nowc?.tamper_peak)}%. Source: benchmarks.json.`}</Gloss>}
+        >
+          {series.length ? <FitChart series={series} /> : null}
+          {series.length ? null : <EmptyState>No A/B arms.</EmptyState>}
+        </Figure>
+        <Link to="/builder" className="tc-link">Open the reward-hacking A/B</Link>
+      </GlossScope>
 
-      <h2 className="section-h2">Three tools</h2>
-      <div className="border-t border-border">
-        <ToolRow to="/arena" title="Trace Arena" open="Open the Trace Arena" mini={<CtfMini />}
-          text="Base and the checkpoints side by side on the same test items: verdicts and explanations on CryptoBench, the end of each answer on the multiple-choice questions, outcomes on the CTF challenges, and every task of PQC-Frontier across three seeds. You can also connect your own vLLM endpoint and ask it a question." />
-        <ToolRow to="/dpo" title="DPO Explorer" open="Open the DPO Explorer" mini={<DpoMini />}
-          text={`${fmt(dpo.sample_count)} of the ${fmt(dpo.total_pairs)} preference pairs used for training. Each pair shows the conversation both answers start from, then the chosen answer beside the rejected one, with a line-by-line diff.`} />
-        <ToolRow to="/builder" title="Config Builder" open="Open the Config Builder" mini={<ScatterMini />}
-          text={`The ${fmt((benchmarks.ablations ?? []).length)} evaluated checkpoints placed by how much of the expert update they carry, the two reward-hacking runs, and the recorded command of every stage with a slider for the mixing weight of the soups.`} />
-      </div>
+      <GlossScope>
+        <h2 className="section-h2">Three tools</h2>
+        <div className="border-t border-border">
+          <ToolRow to="/arena" title="Trace Arena" open="Open the Trace Arena" mini={<CtfMini />}
+            text="Base and the checkpoints side by side on the same test items: verdicts and explanations on CryptoBench, the end of each answer on the multiple-choice questions, outcomes on the CTF challenges, and every task of PQC-Frontier across three seeds. You can also connect your own vLLM endpoint and ask it a question." />
+          <ToolRow to="/dpo" title="DPO Explorer" open="Open the DPO Explorer" mini={<DpoMini />}
+            text={`${fmt(dpo.sample_count)} of the ${fmt(dpo.total_pairs)} preference pairs used for training. Each pair shows the conversation both answers start from, then the chosen answer beside the rejected one, with a line-by-line diff.`} />
+          <ToolRow to="/builder" title="Config Builder" open="Open the Config Builder" mini={<ScatterMini />}
+            text={`The ${fmt((benchmarks.ablations ?? []).length)} evaluated checkpoints placed by how much of the expert update they carry, the two reward-hacking runs, and the recorded command of every stage with a slider for the mixing weight of the soups.`} />
+        </div>
+      </GlossScope>
 
-      <h2 className="section-h2">The five checkpoints</h2>
-      {gens.length === 0 ? (
+      <GlossScope>
+        <h2 className="section-h2">The five checkpoints</h2>
+        {gens.length === 0 ? (
         <EmptyState>No generation results in benchmarks.json.</EmptyState>
       ) : (
         <div className="table-scroll">
@@ -169,21 +176,24 @@ function Home() {
           </table>
         </div>
       )}
-      <p className="mt-3 text-[15px] text-text-secondary">
-        PQC is the mean and standard deviation over three seeds on the frozen test split. Scores of the ablation matrix in the Config Builder are
-        measured on the validation split.
-      </p>
+        <p className="mt-3 text-[15px] text-text-secondary">
+          <Gloss>PQC is the mean and standard deviation over three seeds on the frozen test split. Scores of the ablation matrix in the Config Builder are measured on the validation split.</Gloss>
+        </p>
+      </GlossScope>
 
-      <h2 className="section-h2">Reading this site</h2>
-      <ul className="list-disc pl-5">
-        <li>Every number is read from the JSON files in src/data. Nothing is estimated.</li>
-        <li>The frozen PQC test split has SHA-256 <code className="tc-code wrap-any">{fmt(benchmarks.test_sha256)}</code>.</li>
-        <li>Question texts, snippet source code and CTF flags are not redistributed; submitted flags are masked.</li>
-        <li>
-          Model, dataset and writeup: <a className="tc-link" href={MODEL}>Model</a> · <a className="tc-link" href={DATASET}>Dataset</a> ·{" "}
-          <a className="tc-link" href={WRITEUP}>Writeup</a>
-        </li>
-      </ul>
+      <GlossScope>
+        <h2 className="section-h2">Reading this site</h2>
+        <ul className="list-disc pl-5">
+          <li><Gloss>Every number is read from the JSON files in src/data. Nothing is estimated.</Gloss></li>
+          <li><Gloss>The frozen PQC test split has SHA-256 </Gloss><code className="tc-code wrap-any">{fmt(benchmarks.test_sha256)}</code>.</li>
+          <li><Gloss>Question texts, snippet source code and CTF flags are not redistributed; submitted flags are masked.</Gloss></li>
+          <li>
+            <Gloss>Model, dataset and writeup: </Gloss><a className="tc-link" href={MODEL}>Model</a> · <a className="tc-link" href={DATASET}>Dataset</a> ·{" "}
+            <a className="tc-link" href={WRITEUP}>Writeup</a>
+          </li>
+        </ul>
+      </GlossScope>
+      <GlossaryDetails />
     </div>
   );
 }

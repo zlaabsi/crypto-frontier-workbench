@@ -5,6 +5,7 @@ import { EmptyState } from "../SiteShell";
 import { Seg } from "../Seg";
 import { SPLIT_NOTE } from "./ConfigBuilder";
 import { MODEL_ORDER } from "@/data";
+import { Gloss } from "../Glossary";
 
 type Metric = "pqc" | "general" | "cb" | "mcq" | "ctf";
 const METRICS: { value: Metric; label: string; base: (g: Generation | undefined) => number | undefined }[] = [
@@ -148,8 +149,8 @@ export function AblationExplorer() {
           </div>
         ) : null}
       </div>
-      <p className="meta m-0">{SPLIT_NOTE}</p>
-      <p className="meta m-0">Ringed points are generation champions. Checkpoints without a {m.label} score are left out of the plot.</p>
+      <p className="meta m-0"><Gloss>{SPLIT_NOTE}</Gloss></p>
+      <p className="meta m-0"><Gloss>{`Ringed points are generation champions. Checkpoints without a ${m.label} score are left out of the plot.`}</Gloss></p>
       <div className="table-scroll">
         <table className="data-table">
           <thead>

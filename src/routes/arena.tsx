@@ -6,6 +6,7 @@ import { EndpointPanel } from "@/components/arena/EndpointPanel";
 import { McqSuite } from "@/components/arena/Mcq";
 import { PqcSuite } from "@/components/arena/Pqc";
 import { Seg } from "@/components/Seg";
+import { Gloss, GlossaryDetails, GlossScope } from "@/components/Glossary";
 
 export const Route = createFileRoute("/arena")({
   head: () => ({
@@ -28,6 +29,9 @@ function ArenaPage() {
   return (
     <div className="page-wide">
       <h1 className="page-title">Before / After Trace Arena</h1>
+      <p className="mt-0" style={{ marginBottom: "var(--content-gap)" }}>
+        <Gloss>Base is the model as Google released it; V1 to V4 are the checkpoints saved at the end of each generation of post-training. Each suite below is a fixed set of test items.</Gloss>
+      </p>
       <div className="mb-6">
         <Seg
           label="Suite"
@@ -41,8 +45,13 @@ function ArenaPage() {
           ]}
         />
       </div>
-      {suite === "pqc" ? <PqcSuite /> : suite === "cb" ? <CryptoBenchSuite /> : suite === "mcq" ? <McqSuite /> : <CtfSuite />}
-      <EndpointPanel />
+      <GlossScope key={suite}>
+        {suite === "pqc" ? <PqcSuite /> : suite === "cb" ? <CryptoBenchSuite /> : suite === "mcq" ? <McqSuite /> : <CtfSuite />}
+      </GlossScope>
+      <GlossScope>
+        <EndpointPanel />
+      </GlossScope>
+      <GlossaryDetails />
     </div>
   );
 }
