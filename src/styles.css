@@ -162,7 +162,7 @@
   .col-rule { border-top: 2px solid var(--series, var(--ol-ink)); padding-top: 8px; min-width: 0; }
   .list-scroll { max-height: 520px; overflow: auto; border: 1px solid var(--ol-rule); border-radius: 6px; background: var(--ol-surface); }
   .list-item {
-    display: block; width: 100%; text-align: left; padding: 8px 10px; font-size: 13px; line-height: 1.45;
+    width: 100%; text-align: left; padding: 8px 10px; font-size: 13px; line-height: 1.45;
     background: transparent; border: 0; border-bottom: 1px solid var(--ol-rule); color: var(--ol-ink2); cursor: pointer;
   }
   .list-item:hover { background: var(--ol-panel); }

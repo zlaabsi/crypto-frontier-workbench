@@ -1,4 +1,4 @@
-import { items, nameOf, orderedKeys, seriesColor, traces, type McqAnswer } from "@/data";
+import { fmt, items, nameOf, orderedKeys, seriesColor, traces, type McqAnswer } from "@/data";
 import { EmptyState } from "../SiteShell";
 import { Columns, ModelColumn } from "../Seg";
 import { Tex } from "../Tex";
@@ -14,7 +14,7 @@ export function McqSuite() {
   const models = mcq?.models ?? {};
   const rows = orderedKeys(models).map((m) => ({
     key: m,
-    label: nameOf(m),
+    label: m === "base_thinking" ? "Base, thinking on" : nameOf(m),
     color: seriesColor(m),
     cells: list.map((it, i) => {
       const ok = models[m]?.ok?.[i];
@@ -26,6 +26,7 @@ export function McqSuite() {
       };
     }),
   }));
+  const thinking = mcq?.thinking as Record<string, unknown> | undefined;
   const diffs = traces.aicrypto_mcq_diffs ?? [];
   return (
     <div className="flex flex-col gap-4">
@@ -35,7 +36,8 @@ export function McqSuite() {
       ) : (
         <div className="figure-stage p-4">
           <p className="meta m-0 mb-2">{list.length} questions, filled when answered correctly.</p>
-          <UnitGrid rows={rows} ariaLabel="MCQ results per model" labelWidth={110} />
+          <UnitGrid rows={rows} ariaLabel="MCQ results per model" labelWidth={130} />
+          {thinking ? <p className="meta m-0 mt-2">With thinking on, Base left {fmt(thinking["no_answer"])} of the {list.length} questions unanswered.</p> : null}
         </div>
       )}
       <h3 className="m-0 mt-2 text-[18px] font-semibold">Answers that differ</h3>

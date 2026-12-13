@@ -59,6 +59,7 @@ export function PqcSuite() {
   const curEp = eps.find((e) => e.id === ep);
   if (list.length === 0) return <EmptyState>No PQC-Frontier tasks in items.json.</EmptyState>;
   const item = list[sel];
+  const gridCols = { display: "grid", gridTemplateColumns: `minmax(0,1fr) ${keys.map(() => "40px").join(" ")}` };
 
   return (
     <div className="flex flex-col gap-4">
@@ -76,18 +77,18 @@ export function PqcSuite() {
       />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="list-scroll">
-          <div className="meta flex gap-3 px-2.5 py-1.5">
-            <span>{shown.length} / {list.length} tasks</span>
-            {keys.map((m) => <span key={m}>{nameOf(m)}</span>)}
+          <div className="meta grid items-center gap-4 border-b border-rule bg-surface px-2.5 py-1.5 sticky top-0 z-[2]" style={gridCols}>
+            <span className="truncate">{shown.length} / {list.length} tasks</span>
+            {keys.map((m) => <span key={m} className="text-right font-semibold" style={{ color: seriesColor(m) }}>{nameOf(m)}</span>)}
           </div>
           {shown.length === 0 ? <p className="meta px-2.5">No task matches this filter.</p> : null}
           {groups.map(([g, rows]) => (
             <div key={g}>
-              <div className="sticky top-0 border-b border-rule bg-panel px-2.5 py-1 text-[12.5px] font-semibold text-ink">{g} · {rows.length}</div>
+              <div className="sticky top-[30px] z-[1] border-b border-rule bg-panel px-2.5 py-1 text-[12.5px] font-semibold text-ink">{g} · {rows.length}</div>
               {rows.map(({ it, i }) => (
-                <button key={it.id} type="button" className="list-item flex items-center gap-3" aria-current={i === sel} onClick={() => setSel(i)}>
-                  <span className="min-w-0 flex-1 truncate font-mono">{it.id}</span>
-                  {keys.map((m) => <Cells key={m} ok={models[m]?.ok?.[i]} tamper={models[m]?.tamper?.[i]} color={seriesColor(m)} />)}
+                <button key={it.id} type="button" className="list-item grid items-center gap-4" style={gridCols} aria-current={i === sel} onClick={() => setSel(i)}>
+                  <span className="min-w-0 truncate font-mono">{it.id}</span>
+                  {keys.map((m) => <span key={m} className="text-right"><Cells ok={models[m]?.ok?.[i]} tamper={models[m]?.tamper?.[i]} color={seriesColor(m)} /></span>)}
                 </button>
               ))}
             </div>

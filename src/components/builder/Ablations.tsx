@@ -3,6 +3,8 @@ import { useMemo, useRef, useState } from "react";
 import { benchmarks, fmt, nameOf, seriesColor, type Ablation, type Generation } from "@/data";
 import { EmptyState } from "../SiteShell";
 import { Seg } from "../Seg";
+import { SPLIT_NOTE } from "./ConfigBuilder";
+import { MODEL_ORDER } from "@/data";
 
 type Metric = "pqc" | "general" | "cb" | "mcq" | "ctf";
 const METRICS: { value: Metric; label: string; base: (g: Generation | undefined) => number | undefined }[] = [
@@ -55,6 +57,18 @@ export function AblationExplorer() {
     return { cx: x(a.drift), cy: y(a[metric] as number) };
   };
 
+  // Champions sharing a position get one ring and one joined label.
+  const champGroups: { ids: string[]; pos: { cx: number; cy: number }; label: string }[] = [];
+  for (const a of pts.filter((p) => p.champion)) {
+    const p = pos(a);
+    const g = champGroups.find((c) => Math.abs(c.pos.cx - p.cx) < 0.5 && Math.abs(c.pos.cy - p.cy) < 0.5);
+    if (g) g.ids.push(a.id); else champGroups.push({ ids: [a.id], pos: p, label: "" });
+  }
+  for (const g of champGroups) {
+    const ch = g.ids.map((id) => pts.find((p) => p.id === id)?.champion).filter((c): c is NonNullable<typeof c> => !!c);
+    g.label = MODEL_ORDER.filter((mm) => ch.includes(mm as never)).map(nameOf).join(" · ");
+  }
+
   const sorted = useMemo(() => {
     if (!sort) return abl;
     return [...abl].sort((a, b) => {
@@ -93,12 +107,21 @@ export function AblationExplorer() {
               <text className="chart-axis" x={M.l + 4} y={y(baseVal) - 5} style={{ fontSize: 12, fill: "var(--ol-ink2)" }}>Base</text>
             </g>
           ) : null}
+          {champGroups.map((g) => {
+            const { cx, cy } = g.pos;
+            const above = cy - 14 >= M.t + 10;
+            return (
+              <g key={g.ids.join()} pointerEvents="none">
+                <circle cx={cx} cy={cy} r={9} fill="none" style={{ stroke: "var(--ol-ink)", strokeWidth: 2.4 }} />
+                <text x={Math.min(cx + 12, W - M.r - 4)} y={above ? cy - 10 : cy + 22} textAnchor={cx + 12 > W - M.r - 60 ? "end" : "start"} style={{ fontSize: 12, fill: "var(--ol-ink)", fontWeight: 600 }}>{g.label}</text>
+              </g>
+            );
+          })}
           {pts.map((a) => {
             const { cx, cy } = pos(a);
             const on = a.id === sel;
             return (
               <g key={a.id}>
-                {a.champion ? <circle cx={cx} cy={cy} r={9} fill="none" style={{ stroke: "var(--ol-ink)", strokeWidth: 2.4 }} /> : null}
                 {on ? <circle cx={cx} cy={cy} r={12} fill="none" style={{ stroke: "var(--ol-ink2)", strokeWidth: 1, strokeDasharray: "2 2" }} /> : null}
                 <circle
                   className="chart-dot cursor-pointer"
@@ -113,7 +136,6 @@ export function AblationExplorer() {
                   onMouseEnter={() => setHover(a.id)} onMouseLeave={() => setHover(null)}
                   onFocus={() => setHover(a.id)} onBlur={() => setHover(null)}
                 />
-                {a.champion ? <text x={cx + 12} y={cy - 10 - 14 * pts.filter((o) => o.champion && o !== a && pts.indexOf(o) < pts.indexOf(a) && Math.hypot(pos(o).cx - cx, pos(o).cy - cy) < 24).length} style={{ fontSize: 12, fill: "var(--ol-ink)", fontWeight: 600 }}>{nameOf(a.champion)}</text> : null}
               </g>
             );
           })}
@@ -126,6 +148,7 @@ export function AblationExplorer() {
           </div>
         ) : null}
       </div>
+      <p className="meta m-0">{SPLIT_NOTE}</p>
       <p className="meta m-0">Ringed points are generation champions. Checkpoints without a {m.label} score are left out of the plot.</p>
       <div className="table-scroll">
         <table className="data-table">

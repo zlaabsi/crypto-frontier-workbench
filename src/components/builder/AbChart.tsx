@@ -27,14 +27,34 @@ function LineChart({ series, w, h, yLabel, compact }: {
         {y.ticks(compact ? 3 : 5).map((t) => <text key={t} x={M.l - 5} y={y(t) + 4} textAnchor="end">{t}</text>)}
         {compact ? <text x={M.l} y={12}>{yLabel}</text> : <text x={(M.l + w - M.r) / 2} y={h - 6} textAnchor="middle">training step</text>}
       </g>
+      {(() => {
+        if (compact) return null;
+        const ends = series.map((s) => {
+          const pts = s.steps.map((st) => [st.step, s.get(st)] as const).filter((p): p is readonly [number, number] => p[1] !== undefined);
+          const last = pts[pts.length - 1];
+          return last ? { key: s.key, label: s.label, color: s.color, x: x(last[0]), y0: y(last[1]), y: y(last[1]) + 4 } : null;
+        }).filter((e): e is NonNullable<typeof e> => e !== null).sort((a, b) => a.y - b.y);
+        const minY = M.t + 10, maxY = h - M.b;
+        for (let i = 1; i < ends.length; i++) ends[i]!.y = Math.max(ends[i]!.y, ends[i - 1]!.y + 16);
+        const over = (ends[ends.length - 1]?.y ?? 0) - maxY;
+        if (over > 0) for (const e of ends) e.y -= over;
+        for (let i = 0; i < ends.length; i++) ends[i]!.y = Math.max(ends[i]!.y, i === 0 ? minY : ends[i - 1]!.y + 16);
+        return ends.map((e) => {
+          const moved = Math.abs(e.y - 4 - e.y0) > 0.5;
+          return (
+            <g key={e.key}>
+              {moved ? <line x1={e.x} y1={e.y0} x2={e.x + 10} y2={e.y - 4} style={{ stroke: e.color, strokeWidth: 1 }} /> : null}
+              <text x={e.x + (moved ? 12 : 6)} y={e.y} style={{ fontSize: 12, fill: e.color, fontWeight: 600 }}>{e.label}</text>
+            </g>
+          );
+        });
+      })()}
       {series.map((s) => {
         const pts = s.steps.map((st) => [st.step, s.get(st)] as const).filter((p): p is readonly [number, number] => p[1] !== undefined);
         const d = line<readonly [number, number]>().x((p) => x(p[0])).y((p) => y(p[1]))(pts) ?? "";
-        const last = pts[pts.length - 1];
         return (
           <g key={s.key}>
             <path d={d} className="chart-line" style={{ stroke: s.color }} />
-            {last && !compact ? <text x={x(last[0]) + 6} y={y(last[1]) + 4} style={{ fontSize: 12, fill: s.color, fontWeight: 600 }}>{s.label}</text> : null}
           </g>
         );
       })}

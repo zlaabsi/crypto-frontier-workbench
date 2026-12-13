@@ -67,7 +67,7 @@ function DpoPage() {
   return (
     <div className="page-wide">
       <h1 className="page-title">Causal DPO & White Circle Explorer</h1>
-      <p className="mt-0">
+      <p className="mt-0 mb-4">
         {fmt(dpo.sample_count)} of the {fmt(dpo.total_pairs)} preference pairs of{" "}
         <a className="tc-link" href={DATASET_URL}>{fmt(dpo.dataset_repo)}</a>.{" "}
         Both continuations start from the same conversation prefix, so each pair isolates one decision.

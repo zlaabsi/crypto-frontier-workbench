@@ -9,6 +9,7 @@ const lit = (t: string): Tok => ({ t });
 const val = (v: unknown, name: string, f?: (x: number) => string): Tok =>
   v === undefined || v === null || v === "" ? { t: `<${name}>`, ph: true } : { t: typeof v === "number" && f ? f(v) : String(v) };
 const modelPath = (m: string | undefined) => (m === undefined ? undefined : m.includes("/") ? m : `/mnt/halo/models/${m}`);
+export const SPLIT_NOTE = "Scores of the ablation matrix are measured on the PQC validation split; the table on the home page reports the frozen test split.";
 const PREFIX = "MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_halo_v2_train.py";
 
 /** Soup interpolation sources, as defined by the writeup: which stage drifts feed each soup. */
@@ -19,7 +20,7 @@ const SOUP_SOURCES: Record<string, { a: string; b: string | null }> = {
 const MEASURED: Record<string, string> = { v2_soup55: "sft4-soup55", v4_soup50: "v4-soup-dpo50" };
 
 function buildCommand(s: Stage, alpha: number | undefined): Tok[] {
-  if (s.command) return [lit(alpha === undefined ? s.command : s.command.replace(/(--alpha\s+)\S+/, `$1${alpha}`))];
+  if (s.command) return [lit(alpha === undefined || alpha === s.alpha ? s.command : s.command.replace(/(--alpha\s+)\S+/, `$1${alpha.toFixed(2)}`))];
   if (s.method === "soup") {
     return [lit(`${PREFIX} --mode soup --run-name`), val(s.run_name, "run-name"), lit("--init-model"), val(modelPath(s.model_a), "model-a"),
       lit("--model-b"), val(modelPath(s.model_b), "model-b"), lit("--alpha"), val(alpha ?? s.alpha, "alpha")];
@@ -35,7 +36,7 @@ function buildCommand(s: Stage, alpha: number | undefined): Tok[] {
   ];
 }
 
-const FIELDS: (keyof Stage)[] = ["id", "name", "method", "moe_drift_pct", "run_name", "init_model", "dataset", "rows", "pairs", "scope", "lora_r", "lora_alpha", "lr", "epochs", "seed", "kl_beta", "alpha", "model_a", "model_b"];
+const FIELDS: (keyof Stage)[] = ["id", "method", "moe_drift_pct", "run_name", "init_model", "dataset", "rows", "pairs", "scope", "lora_r", "lora_alpha", "lr", "epochs", "seed", "kl_beta", "alpha", "model_a", "model_b"];
 
 export function ConfigBuilder() {
   const stages = halo.stages ?? [];
@@ -95,7 +96,7 @@ export function ConfigBuilder() {
               <div className="figure-stage flex flex-col gap-2 p-4 text-[14px]">
                 <label className="flex flex-wrap items-center gap-3">
                   <span>Mixing weight <span className="math">α</span></span>
-                  <input type="range" min={0} max={1} step={0.05} value={alpha ?? 0} list={`alpha-${s.id}`} onChange={(e) => setAlpha(Number(e.target.value))} className="min-w-0 flex-1" />
+                  <input type="range" min={0} max={1} step={0.05} value={alpha ?? 0} list={`alpha-${s.id}`} onChange={(e) => setAlpha(Number(e.target.value))} className="min-w-0 flex-1 accent-[var(--ol-accent)]" />
                   <datalist id={`alpha-${s.id}`}>{s.alpha !== undefined ? <option value={s.alpha} /> : null}</datalist>
                   <span className="num w-12 text-right">{fmt(alpha, 2)}</span>
                 </label>
@@ -108,11 +109,12 @@ export function ConfigBuilder() {
                     {measured ? (
                       <p className="m-0">{measured.label ?? measured.id}: PQC {fmt(measured.pqc, 2)} · general {fmt(measured.general, 2)} · CryptoBench {fmt(measured.cb, 2)} · MCQ {fmt(measured.mcq, 2)} · CTF {fmt(measured.ctf, 2)} · tamper {fmt(measured.tamper, 2)}</p>
                     ) : <p className="m-0 meta">No matching checkpoint in the ablations.</p>}
+                    <p className="meta m-0 mt-1">{SPLIT_NOTE}</p>
                   </div>
                 ) : <p className="m-0">Not measured. No score is estimated.</p>}
               </div>
             ) : null}
-            <TranscriptBlock head={<><b>command</b> · {s.command ? "as recorded" : "built from the stage fields"}</>}>
+            <TranscriptBlock head={<><b>command</b> · {s.command ? "recorded" : "built from the stage fields"}</>}>
               {toks.map((t, i) => <span key={i} className={t.ph ? "ph" : ""}>{i > 0 ? " " : ""}{t.t}</span>)}
             </TranscriptBlock>
             <div className="flex flex-wrap gap-2">
