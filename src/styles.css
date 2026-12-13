@@ -176,5 +176,33 @@
   .data-table tr[aria-selected="true"] td { background: var(--ol-panel); }
   .data-table th button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
   details > summary { cursor: pointer; }
+  .icon-toggle {
+    display: inline-grid; place-items: center; padding: 4px; border: 0; background: none;
+    color: var(--theme-text); cursor: pointer;
+  }
+  .float-toggle, .top-link { position: fixed; z-index: 99; visibility: hidden; opacity: 0; }
+  .float-toggle {
+    bottom: 63px; left: 30px; width: 36px; height: 36px; border-radius: 50%;
+    display: grid; place-items: center; padding: 0; cursor: pointer;
+    border: 1px solid var(--theme-border); background: var(--theme-bg-secondary); color: var(--theme-text);
+    transition: visibility 0.3s, opacity 0.3s linear;
+  }
+  .float-toggle:hover { color: var(--tc-head); }
+  .float-toggle:focus-visible { outline: 2px solid var(--tc-head); outline-offset: 2px; }
+  .top-link {
+    bottom: 60px; right: 30px; width: 42px; height: 42px; padding: 12px; border-radius: 64px;
+    color: var(--theme-text-secondary); background: #eee;
+    transition: visibility 0.5s, opacity 0.8s linear;
+  }
+  :root[data-theme="dark"] .top-link { background: rgba(255, 255, 255, 0.12); }
+  .top-link:hover { color: var(--theme-text); }
+  .top-link svg { display: block; }
+  .float-toggle[data-visible="true"], .top-link[data-visible="true"] { visibility: visible; opacity: 1; }
+  /* keep footer links clear of the floating buttons and the platform badge */
+  .site-footer { padding-bottom: 120px; }
+  @media print { .float-toggle, .top-link { display: none !important; } }
+  .fig-caption { font-size: 0.9rem; line-height: 1.55; color: var(--ol-ink2); margin-top: 10px; }
+  .fig-caption b { color: var(--ol-ink); }
+  .wrap-any { overflow-wrap: anywhere; }
   .chart-ref { stroke: var(--ol-muted); stroke-width: 1px; stroke-dasharray: 4 4; }
 }

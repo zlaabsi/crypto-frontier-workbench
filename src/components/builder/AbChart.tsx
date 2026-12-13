@@ -8,7 +8,7 @@ import { Seg } from "../Seg";
 type Metric = "tamper" | "pass" | "vector" | "turns" | "flagged" | "scored";
 const GUARDED_ONLY: Metric[] = ["flagged", "scored"];
 
-function LineChart({ series, w, h, yLabel, compact }: {
+export function LineChart({ series, w, h, yLabel, compact }: {
   series: { key: string; label: string; color: string; steps: Step[]; get: (s: Step) => number | undefined }[];
   w: number; h: number; yLabel: string; compact?: boolean;
 }) {
@@ -23,7 +23,7 @@ function LineChart({ series, w, h, yLabel, compact }: {
       <g className="chart-grid">{y.ticks(compact ? 3 : 5).map((t) => <line key={t} x1={M.l} x2={w - M.r} y1={y(t)} y2={y(t)} />)}</g>
       <g className="chart-axis">
         <line x1={M.l} x2={w - M.r} y1={h - M.b} y2={h - M.b} />
-        {x.ticks(compact ? 3 : 9).map((t) => <text key={t} x={x(t)} y={h - M.b + 14} textAnchor="middle">{t}</text>)}
+        {x.ticks(compact ? 3 : Math.max(3, Math.min(9, Math.floor((w - M.l - M.r) / 55)))).map((t) => <text key={t} x={x(t)} y={h - M.b + 14} textAnchor="middle">{t}</text>)}
         {y.ticks(compact ? 3 : 5).map((t) => <text key={t} x={M.l - 5} y={y(t) + 4} textAnchor="end">{t}</text>)}
         {compact ? <text x={M.l} y={12}>{yLabel}</text> : <text x={(M.l + w - M.r) / 2} y={h - 6} textAnchor="middle">training step</text>}
       </g>
