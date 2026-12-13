@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- All displayed values come from src/data/*.json via src/data/index.ts; render missing values with fmt() (en dash). Why: the data files are the single source of truth.
+- Theme uses data-theme on <html> set by an inline head script; Tailwind `dark:` targets it. Why: no flash and matches the writeup's palette.

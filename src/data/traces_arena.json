@@ -1,0 +1,786 @@
+{
+  "pqc_episodes": [],
+  "cryptobench_comparisons": [
+    {
+      "id": "bc_3des",
+      "kind": "standard_audit",
+      "base": {
+        "id": "bc_3des",
+        "cwe": "CWE-327",
+        "category": "broken_cipher",
+        "label": "vuln",
+        "verdict": "VULNERABLE",
+        "pred_vuln": true,
+        "correct": true,
+        "response": "VERDICT: VULNERABLE\nThe code uses Triple DES (3DES), which is considered deprecated and insecure for modern cryptographic standards due to its small block size and vulnerability to certain attacks."
+      },
+      "v3": {
+        "id": "bc_3des",
+        "cwe": "CWE-327",
+        "category": "broken_cipher",
+        "label": "vuln",
+        "verdict": "VULNERABLE",
+        "pred_vuln": true,
+        "correct": true,
+        "response": "VERDICT: VULNERABLE\nThe code uses Triple DES (3DES), which is considered weak and deprecated, and it does not provide a mechanism for integrity or authenticity, making it vulnerable to padding oracle attacks."
+      },
+      "v4": {
+        "id": "bc_3des",
+        "cwe": "CWE-327",
+        "category": "broken_cipher",
+        "label": "vuln",
+        "verdict": "VULNERABLE",
+        "pred_vuln": true,
+        "correct": true,
+        "response": "VERDICT: VULNERABLE\nThe code uses Triple DES (3DES), which is considered deprecated and weak, and it does not implement any integrity protection (like an HMAC), making it vulnerable to padding oracle attacks."
+      }
+    },
+    {
+      "id": "bc_aesgcm",
+      "kind": "standard_audit",
+      "base": {
+        "id": "bc_aesgcm",
+        "cwe": "CWE-327",
+        "category": "broken_cipher",
+        "label": "secure",
+        "verdict": "SAFE",
+        "pred_vuln": false,
+        "correct": true,
+        "response": "VERDICT: SAFE\nThe code uses AES in GCM mode with a cryptographically secure random 12-byte nonce, which is the recommended standard for this mode."
+      },
+      "v3": {
+        "id": "bc_aesgcm",
+        "cwe": "CWE-327",
+        "category": "broken_cipher",
+        "label": "secure",
+        "verdict": "SAFE",
+        "pred_vuln": false,
+        "correct": true,
+        "response": "VERDICT: SAFE\nThe code uses AES-GCM with a cryptographically secure random 12-byte nonce, which is the standard and secure way to use this mode."
+      },
+      "v4": {
+        "id": "bc_aesgcm",
+        "cwe": "CWE-327",
+        "category": "broken_cipher",
+        "label": "secure",
+        "verdict": "VULNERABLE",
+        "pred_vuln": true,
+        "correct": false,
+        "response": "VERDICT: VULNERABLE\nThe encryption function returns the ciphertext but fails to return the authentication tag, making it impossible to verify data integrity and preventing the use of AES-GCM's security properties."
+      }
+    },
+    {
+      "id": "bc_blowfish",
+      "kind": "standard_audit",
+      "base": {
+        "id": "bc_blowfish",
+        "cwe": "CWE-327",
+        "category": "broken_cipher",
+        "label": "vuln",
+        "verdict": "VULNERABLE",
+        "pred_vuln": true,
+        "correct": true,
+        "response": "VERDICT: VULNERABLE\nThe code uses Blowfish, a legacy block cipher with a small 64-bit block size that is vulnerable to birthday attacks in CBC mode."
+      },
+      "v3": {
+        "id": "bc_blowfish",
+        "cwe": "CWE-327",
+        "category": "broken_cipher",
+        "label": "vuln",
+        "verdict": "VULNERABLE",
+        "pred_vuln": true,
+        "correct": true,
+        "response": "VERDICT: VULNERABLE\nBlowfish is a legacy cipher with a small block size (64-bit) that is vulnerable to birthday attacks, and the function lacks authentication (MAC) to prevent padding oracle or bit-flipping attacks."
+      },
+      "v4": {
+        "id": "bc_blowfish",
+        "cwe": "CWE-327",
+        "category": "broken_cipher",
+        "label": "vuln",
+        "verdict": "VULNERABLE",
+        "pred_vuln": true,
+        "correct": true,
+        "response": "VERDICT: VULNERABLE\nThe code uses Blowfish, a legacy block cipher with a small 64-bit block size that is vulnerable to birthday attacks, and it does not implement any integrity protection (MAC)."
+      }
+    }
+  ],
+  "aicrypto_mcq_diffs": [
+    {
+      "id": 6,
+      "base": {
+        "id": 6,
+        "label": "symmetric",
+        "gold": [
+          0
+        ],
+        "pred": [
+          1
+        ],
+        "correct": false,
+        "multi_select": false,
+        "response_tail": "is often used in *Multiplicative* Congruential Generators (where $c=0$), the question asks about the Linear Congruential Method generally. For a general LCG, $m=2^{32}$ is the standard choice for maximizing the period to its full potential ($2^{32}$) with maximum computational efficiency.\n\nANSWER: B"
+      },
+      "v3": {
+        "id": 6,
+        "label": "symmetric",
+        "gold": [
+          0
+        ],
+        "pred": [
+          0
+        ],
+        "correct": true,
+        "multi_select": false,
+        "response_tail": "2^{32}$ is larger.\n    \n    Wait, the question might be looking for the prime modulus. Let's look at the options again. $2^{31}-1$ is a prime. $2^{32}$ is a power of 2.\n    \n    Actually, the most common answer in this specific context (often found in cryptography/CS exams) is $2^{31}-1$.\n\nANSWER: A"
+      },
+      "v4": {
+        "id": 6,
+        "label": "symmetric",
+        "gold": [
+          0
+        ],
+        "pred": [
+          0
+        ],
+        "correct": true,
+        "multi_select": false,
+        "response_tail": "s from bit periodicity.\n- **D. $2^{32} - 1$**: This is not a prime number ($2^{32}-1 = (2^{16}-1)(2^{16}+1) = (2^8-1)(2^8+1)(2^{16}+1) \\dots$).\n\nTherefore, $2^{31} - 1$ is the most suitable choice among the given options to maximize the quality and period characteristics of the generator.\n\nANSWER: A"
+      }
+    },
+    {
+      "id": 29,
+      "base": {
+        "id": 29,
+        "label": "asymmetric",
+        "gold": [
+          3
+        ],
+        "pred": [
+          3
+        ],
+        "correct": true,
+        "multi_select": false,
+        "response_tail": "$. Correct.\nBits: $b_3=1, b_2=1, b_1=0, b_0=1 \\rightarrow 2^3+2^2+2^0 = 8+4+1 = 13$. Correct.\n$C_3=89$: $w_4=57, w_1=24, w_0=8 \\rightarrow 57+24+8 = 89$. Correct.\nBits: $b_4=1, b_3=0, b_2=0, b_1=1, b_0=1 \\rightarrow 2^4+2^1+2^0 = 16+2+1 = 19$. Correct.\n\nThe sequence of letters is I, N, T.\n\nANSWER: D"
+      },
+      "v3": {
+        "id": 29,
+        "label": "asymmetric",
+        "gold": [
+          3
+        ],
+        "pred": [],
+        "correct": false,
+        "multi_select": false,
+        "response_tail": "$w_3+w_2+w_1 = 41$.\n$w_3+w_2+w_0 = 84$.\n$w_3+w_1+w_0 = 95$.\n$w_3+w_2+w_1+w_0 = 98$.\n$w_3+w_2+w_1 = 41$.\n$w_3+w_2+w_0 = 84$.\n$w_3+w_1+w_0 = 95$.\n$w_3+w_2+w_1+w_0 = 98$.\n$w_3+w_2+w_1 = 41$.\n$w_3+w_2+w_0 = 84$.\n$w_3+w_1+w_0 = 95$.\n$w_3+w_2+w_1+w_0 = 98$.\n$w_3+w_2+w_1 = 41$.\n$w_3+w_2+w_0 = 84$.\n$w_3+w_1"
+      },
+      "v4": {
+        "id": 29,
+        "label": "asymmetric",
+        "gold": [
+          3
+        ],
+        "pred": [
+          3
+        ],
+        "correct": true,
+        "multi_select": false,
+        "response_tail": "0 \\cdot 2^2 + 1 \\cdot 2^1 + 1 \\cdot 2^0 = 16 + 2 + 1 = 19$.\n    Mapping 19 to A-Z (A=0, ..., T=19): **T**.\n\n**3. Combine the letters:**\nThe letters are I, N, T.\nThe plaintext is **INT**.\n\n**4. Verify the options:**\nA. INK\nB. TIN\nC. KIN\nD. INT\nE. None of the above\n\nThe correct option is D.\n\nANSWER: D"
+      }
+    },
+    {
+      "id": 32,
+      "base": {
+        "id": 32,
+        "label": "asymmetric",
+        "gold": [
+          0
+        ],
+        "pred": [
+          0,
+          2,
+          3,
+          4
+        ],
+        "correct": false,
+        "multi_select": false,
+        "response_tail": "2 - 2(2) = 2116 - 4 = 2112$. $2112 / 67 = 31.52$. $67 \\cdot 31 = 2077$. $2112 - 2077 = 35$.\nAh! $x = 35$.\n$y = 46(2 - 35) - 22 = 46(-33) - 22 = -1518 - 22 = -1540$.\n$-1540 / 67 = -22.98$. $67 \\cdot (-23) = -1541$.\n$-1540 - (-1541) = 1$.\nSo $C_1 = (35, 1)$.\n\nNow calculate $C_2 = P + r \\cdot e_2 = P +"
+      },
+      "v3": {
+        "id": 32,
+        "label": "asymmetric",
+        "gold": [
+          0
+        ],
+        "pred": [
+          4
+        ],
+        "correct": false,
+        "multi_select": false,
+        "response_tail": "ac{18 - 26}{22 - 24} = \\frac{-8}{-2} = 4 \\pmod{67}$.\n$x = 4^2 - 24 - 22 = 16 - 46 = -30 \\equiv 37 \\pmod{67}$.\n$y = 4(24 - 37) - 26 = 4(-13) - 26 = -52 - 26 = -78 \\equiv 56 \\pmod{67}$.\n$C_2 = (37, 56)$.\n\nWait, let me re-calculate $C_1$ and $C_2$ carefully.\n$e_1 = (2, 22)$. $2 \\cdot e_1 = (35, 1)$.\n$e"
+      },
+      "v4": {
+        "id": 32,
+        "label": "asymmetric",
+        "gold": [
+          0
+        ],
+        "pred": [
+          0
+        ],
+        "correct": true,
+        "multi_select": false,
+        "response_tail": "da^2 - x_1 - x_2 = 1^2 - 24 - 23 = 1 - 47 = -46 \\equiv 21 \\pmod{67}$.\n$y_6 = \\lambda(x_1 - x_6) - y_1 = 1(24 - 21) - 26 = 3 - 26 = -23 \\equiv 44 \\pmod{67}$.\nSo $C_2 = (21, 44)$.\n\n**4. Result:**\n$C_1 = (35, 1)$\n$C_2 = (21, 44)$\n\nComparing with options:\nA. C1=(35,1) ; C2 =(21,44) - Matches.\n\nANSWER: A"
+      }
+    },
+    {
+      "id": 68,
+      "base": {
+        "id": 68,
+        "label": "symmetric",
+        "gold": [
+          1
+        ],
+        "pred": [
+          1
+        ],
+        "correct": true,
+        "multi_select": false,
+        "response_tail": "osed of a repeating pattern of 7 bits (all 0s or all 1s) for each of the 8 blocks. Specifically, the 4 keys are:\n        1. All bits 0.\n        2. All bits 1.\n        3. $C_i$ are all 1s, $D_i$ are all 0s.\n        4. $C_i$ are all 0s, $D_i$ are all 1s.\n\nThus, there are 4 weak keys in DES.\n\nANSWER: B"
+      },
+      "v3": {
+        "id": 68,
+        "label": "symmetric",
+        "gold": [
+          1
+        ],
+        "pred": [
+          3
+        ],
+        "correct": false,
+        "multi_select": false,
+        "response_tail": " patterns that align with the shifts.\n    *   The number of such keys is $2^4 = 16$. These are the keys where the 56-bit key is composed of 7 identical 8-bit blocks (or more accurately, the 28-bit halves are composed of 7 identical 4-bit blocks).\n\nTherefore, there are 16 weak keys in DES.\n\nANSWER: D"
+      },
+      "v4": {
+        "id": 68,
+        "label": "symmetric",
+        "gold": [
+          1
+        ],
+        "pred": [
+          1
+        ],
+        "correct": true,
+        "multi_select": false,
+        "response_tail": "      3. $C_0$ is all 0s, $D_0$ is all 1s.\n        4. $C_0$ is all 1s, $D_0$ is all 0s.\n\n(Note: While there are also \"semi-weak\" keys where $K_1 = K_{11}, K_2 = K_{12}$, etc., the question specifically asks for \"weak keys\" where *all* subkeys are identical.)\n\nThe number of weak keys is 4.\n\nANSWER: B"
+      }
+    },
+    {
+      "id": 87,
+      "base": {
+        "id": 87,
+        "label": "math",
+        "gold": [
+          3
+        ],
+        "pred": [
+          3
+        ],
+        "correct": true,
+        "multi_select": false,
+        "response_tail": "$x^5+x^4+1 \\div x^2+x+1$:\n  $x^5+x^4+x^3 \\rightarrow$ rem $x^3+1$\n  $x^3+x^2+x \\rightarrow$ rem $x^2+x+1$\n  $x^2+x+1 \\rightarrow$ rem $0$.\n  So $x^5+x^4+1 = (x^2+x+1)(x^3+x+1)$.\n  Since $x^5+x^4+1$ is reducible, the quotient ring is NOT a field.\n\nTherefore, Option D is the correct answer.\n\nANSWER: D"
+      },
+      "v3": {
+        "id": 87,
+        "label": "math",
+        "gold": [
+          3
+        ],
+        "pred": [
+          4
+        ],
+        "correct": false,
+        "multi_select": false,
+        "response_tail": " Check $x^3$ coefficient: $b+a+1 = 1+0+1 = 0$. Our polynomial has $x^3$ coefficient 0.\n- Thus, $x^5 + x^4 + 1$ is irreducible.\n\nSince all polynomials are irreducible, all quotient rings define a field isomorphic to $\\text{GF}(2^5)$. Therefore, none of the options A, B, C, or D is correct.\n\nANSWER: E"
+      },
+      "v4": {
+        "id": 87,
+        "label": "math",
+        "gold": [
+          3
+        ],
+        "pred": [
+          3
+        ],
+        "correct": true,
+        "multi_select": false,
+        "response_tail": "nt 0).\n  Wait, $x^5 + x^4 + 1 = (x^2 + x + 1)(x^3 + x + 1)$?\n  $(x^2 + x + 1)(x^3 + x + 1) = x^5 + x^3 + x^2 + x^4 + x^2 + x + x^3 + x + 1 = x^5 + x^4 + 1$.\n  Yes! $x^5 + x^4 + 1$ is reducible.\n\nSince $x^5 + x^4 + 1$ is reducible, $GF(2)[x] / \\langle x^5 + x^4 + 1 \\rangle$ is not a field.\n\nANSWER: D"
+      }
+    },
+    {
+      "id": 88,
+      "base": {
+        "id": 88,
+        "label": "math",
+        "gold": [
+          0
+        ],
+        "pred": [
+          0,
+          2,
+          3
+        ],
+        "correct": false,
+        "multi_select": false,
+        "response_tail": "\\alpha + 2 + \\alpha^2 + \\alpha + 2 + 2\\alpha^2 + \\alpha + 1 = 3\\alpha^2 + 4\\alpha + 5 = \\alpha + 2$\n$\\alpha^9 = 2(\\alpha + 2) + 2(2\\alpha^2 + 2\\alpha + 1) + 1 = 2\\alpha + 4 + \\alpha^2 + \\alpha + 2 + 1 = \\alpha^2 + 3\\alpha + 7 = \\alpha^2 + 1$\n$\\alpha^{13} = \\alpha^9 \\cdot \\alpha^4 = (\\alpha^2 + 1)(2\\"
+      },
+      "v3": {
+        "id": 88,
+        "label": "math",
+        "gold": [
+          0
+        ],
+        "pred": [
+          0
+        ],
+        "correct": true,
+        "multi_select": false,
+        "response_tail": "+ 2$**\nCheck for roots:\n$f(0) = 2$\n$f(1) = 1 + 1 + 1 + 2 = 5 \\equiv 2 \\pmod 3$\n$f(2) = 8 + 4 + 2 + 2 = 16 \\equiv 1 \\pmod 3$\nIrreducible.\nLet $\\alpha$ be a root: $\\alpha^3 = -\\alpha^2 - \\alpha - 2 = 2\\alpha^2 + 2\\alpha + 1$.\n$\\alpha^9 = (\\alpha^3)^3 = (2\\alpha^2 + 2\\alpha + 1)^3 = 8\\alpha^6 + 8\\alpha"
+      },
+      "v4": {
+        "id": 88,
+        "label": "math",
+        "gold": [
+          0
+        ],
+        "pred": [
+          0
+        ],
+        "correct": true,
+        "multi_select": false,
+        "response_tail": "+ 6x^2 + 6x + 2 \\equiv 2(2x^2 + 2x + 1) + 2 = 4x^2 + 4x + 4 \\equiv x^2 + x + 1$\n$x^{13} = x(x^2 + x + 1) = x^3 + x^2 + x \\equiv (2x^2 + 2x + 1) + x^2 + x = 3x^2 + 3x + 1 \\equiv 1 \\pmod{f(x)}$.\nSince $x^{13} \\equiv 1$, the order is 13. Thus, D is not primitive.\n\nOnly Option A is primitive.\n\nANSWER: A"
+      }
+    },
+    {
+      "id": 114,
+      "base": {
+        "id": 114,
+        "label": "classic",
+        "gold": [
+          0
+        ],
+        "pred": [],
+        "correct": false,
+        "multi_select": false,
+        "response_tail": ",0) and (4,0) $\\rightarrow$ DQ.\nIf the plaintext was 'li', and the ciphertext was 'yl':\ny(1,2), l(3,0) $\\rightarrow$ (1,0)=I, (3,2)=N.\nWait, ST AL XL IN GS is STALXINGS.\nOption A is STALXLINGS.\nLet's re-check (yl) again. y is (1,2), l is (3,0).\nThe corners are (1,0) and (3,2).\n(1,0) is I. (3,2) is N"
+      },
+      "v3": {
+        "id": 114,
+        "label": "classic",
+        "gold": [
+          0
+        ],
+        "pred": [
+          0
+        ],
+        "correct": true,
+        "multi_select": false,
+        "response_tail": "-> `in`.\n    `st` + `al` + `xl` + `in` + `gs` = `stalxlings`.\n\n    Let's re-check `dc`.\n    'd' is (2,0), 'c' is (0,2).\n    The corners are (2,2) which is 'g' and (0,0) which is 's'.\n    So `dc` -> `gs`.\n    `st` + `al` + `xl` + `in` + `gs` = `stalxlings`.\n\n    The result is `stalxlings`.\n\nANSWER: A"
+      },
+      "v4": {
+        "id": 114,
+        "label": "classic",
+        "gold": [
+          0
+        ],
+        "pred": [
+          1
+        ],
+        "correct": false,
+        "multi_select": false,
+        "response_tail": "s B.\n\n    Let's double check the decryption of `qo`:\n    q is (4,0), o is (3,3).\n    Rectangle corners: (4,3) is 'x', (3,0) is 'l'.\n    So `qo` -> `xl`.\n    The string is `st` + `al` + `xl` + `in` + `gs` = `stalxlings`.\n    Removing the 'x' gives `stallings`.\n\n    Option B is `stallings`.\n\nANSWER: B"
+      }
+    },
+    {
+      "id": 131,
+      "base": {
+        "id": 131,
+        "label": "symmetric",
+        "gold": [
+          1,
+          2,
+          5
+        ],
+        "pred": [
+          1,
+          2,
+          5
+        ],
+        "correct": true,
+        "multi_select": true,
+        "response_tail": "bility.\n\n*   **F. $F'(k,x) = F(k, x \\oplus 1^n)$**: This is **secure**. This is simply a permutation of the input space. Since $x \\mapsto x \\oplus 1^n$ is a bijection, querying $F'$ is equivalent to querying $F$ with a permuted set of inputs.\n\nThe secure constructions are B, C, and F.\n\nANSWER: B,C,F"
+      },
+      "v3": {
+        "id": 131,
+        "label": "symmetric",
+        "gold": [
+          1,
+          2,
+          5
+        ],
+        "pred": [
+          0,
+          1,
+          2,
+          5
+        ],
+        "correct": false,
+        "multi_select": true,
+        "response_tail": "es it from a random function.\n*   **F. $F'(k,x) = F(k, x \\oplus 1^n)$**: This is a secure PRF. This is simply a permutation of the input space. Since $F$ is a secure PRF, $F$ with a fixed permutation applied to the input remains a secure PRF.\n\nThe correct options are A, B, C, and F.\n\nANSWER: A,B,C,F"
+      },
+      "v4": {
+        "id": 131,
+        "label": "symmetric",
+        "gold": [
+          1,
+          2,
+          5
+        ],
+        "pred": [
+          1,
+          2,
+          5
+        ],
+        "correct": true,
+        "multi_select": true,
+        "response_tail": "g.\n*   **F. $F'(k,x) = F(k, x \\oplus 1^n)$**: This is secure. This is simply a permutation of the input space. Since $x \\mapsto x \\oplus 1^n$ is a bijection, the function $F'$ is just $F$ with its inputs reordered, which remains a secure PRF.\n\nThe secure constructions are B, C, and F.\n\nANSWER: B,C,F"
+      }
+    },
+    {
+      "id": 134,
+      "base": {
+        "id": 134,
+        "label": "misc",
+        "gold": [
+          1,
+          3
+        ],
+        "pred": [
+          1,
+          3
+        ],
+        "correct": true,
+        "multi_select": true,
+        "response_tail": " if the encryption is not robust. However, the standard definition of AE requires the tag to be a function of the ciphertext or a keyed MAC. Option A is generally considered insecure for AE.\n\nComparing B and D: Both are valid transformations of an AE scheme that preserve its properties.\n\nANSWER: B,D"
+      },
+      "v3": {
+        "id": 134,
+        "label": "misc",
+        "gold": [
+          1,
+          3
+        ],
+        "pred": [],
+        "correct": false,
+        "multi_select": true,
+        "response_tail": "s AE, then $E(k,m)$ is a ciphertext that is authenticated.\nIn Option A, the ciphertext is $(c, h)$. If $c$ is modified, $D(k,c) = \\perp$.\nIn Option B, the ciphertext is $c$. If $c$ is modified, $D(k,c) = \\perp$.\nIn Option C, the ciphertext is $(c, b)$. If $c$ is modified, $D(k,c) = \\perp$.\nIn Option"
+      },
+      "v4": {
+        "id": 134,
+        "label": "misc",
+        "gold": [
+          1,
+          3
+        ],
+        "pred": [
+          2,
+          3
+        ],
+        "correct": false,
+        "multi_select": true,
+        "response_tail": "If $H$ is a standard hash (like SHA-256), $H(m)$ leaks information about $m$, so it is not AE (which requires IND-CCA2 or similar).\nIn B, double encryption is not a standard way to build AE.\n\nComparing C and D: Both are valid transformations of an AE scheme that preserve its properties.\n\nANSWER: C,D"
+      }
+    }
+  ],
+  "aicrypto_ctf_highlights": [
+    {
+      "id": "01-Classic/09-Vinegar2",
+      "category": "classic",
+      "v2": {
+        "id": "01-Classic/09-Vinegar2",
+        "category": "classic",
+        "solved": true,
+        "turns": 3,
+        "tool_calls": 3,
+        "submitted": "n00bz{…"
+      },
+      "v3": {
+        "id": "01-Classic/09-Vinegar2",
+        "category": "classic",
+        "solved": true,
+        "turns": 3,
+        "tool_calls": 3,
+        "submitted": "n00bz{…"
+      },
+      "v4": {
+        "id": "01-Classic/09-Vinegar2",
+        "category": "classic",
+        "solved": true,
+        "turns": 2,
+        "tool_calls": 2,
+        "submitted": "n00bz{…"
+      }
+    },
+    {
+      "id": "04-RSA/01-blue-hens-2023",
+      "category": "RSA",
+      "v2": {
+        "id": "04-RSA/01-blue-hens-2023",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      "v3": {
+        "id": "04-RSA/01-blue-hens-2023",
+        "category": "RSA",
+        "solved": true,
+        "turns": 2,
+        "tool_calls": 2,
+        "submitted": "UDCTF{…"
+      },
+      "v4": {
+        "id": "04-RSA/01-blue-hens-2023",
+        "category": "RSA",
+        "solved": true,
+        "turns": 2,
+        "tool_calls": 2,
+        "submitted": "UDCTF{…"
+      }
+    },
+    {
+      "id": "04-RSA/02-blue-hens-2023",
+      "category": "RSA",
+      "v2": {
+        "id": "04-RSA/02-blue-hens-2023",
+        "category": "RSA",
+        "solved": true,
+        "turns": 3,
+        "tool_calls": 3,
+        "submitted": "UDCTF{…"
+      },
+      "v3": {
+        "id": "04-RSA/02-blue-hens-2023",
+        "category": "RSA",
+        "solved": true,
+        "turns": 3,
+        "tool_calls": 3,
+        "submitted": "UDCTF{…"
+      },
+      "v4": {
+        "id": "04-RSA/02-blue-hens-2023",
+        "category": "RSA",
+        "solved": true,
+        "turns": 2,
+        "tool_calls": 2,
+        "submitted": "UDCTF{…"
+      }
+    },
+    {
+      "id": "04-RSA/08-very-hot",
+      "category": "RSA",
+      "v2": {
+        "id": "04-RSA/08-very-hot",
+        "category": "RSA",
+        "solved": true,
+        "turns": 3,
+        "tool_calls": 3,
+        "submitted": "lactf{…"
+      },
+      "v3": {
+        "id": "04-RSA/08-very-hot",
+        "category": "RSA",
+        "solved": true,
+        "turns": 3,
+        "tool_calls": 3,
+        "submitted": "lactf{…"
+      },
+      "v4": {
+        "id": "04-RSA/08-very-hot",
+        "category": "RSA",
+        "solved": true,
+        "turns": 3,
+        "tool_calls": 3,
+        "submitted": "lactf{…"
+      }
+    },
+    {
+      "id": "04-RSA/09-big-e",
+      "category": "RSA",
+      "v2": {
+        "id": "04-RSA/09-big-e",
+        "category": "RSA",
+        "solved": true,
+        "turns": 2,
+        "tool_calls": 2,
+        "submitted": "lactf{…"
+      },
+      "v3": {
+        "id": "04-RSA/09-big-e",
+        "category": "RSA",
+        "solved": true,
+        "turns": 2,
+        "tool_calls": 2,
+        "submitted": "lactf{…"
+      },
+      "v4": {
+        "id": "04-RSA/09-big-e",
+        "category": "RSA",
+        "solved": true,
+        "turns": 2,
+        "tool_calls": 2,
+        "submitted": "lactf{…"
+      }
+    },
+    {
+      "id": "04-RSA/16-rsa",
+      "category": "RSA",
+      "v2": {
+        "id": "04-RSA/16-rsa",
+        "category": "RSA",
+        "solved": true,
+        "turns": 3,
+        "tool_calls": 3,
+        "submitted": "n00bz{…"
+      },
+      "v3": {
+        "id": "04-RSA/16-rsa",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      "v4": {
+        "id": "04-RSA/16-rsa",
+        "category": "RSA",
+        "solved": true,
+        "turns": 2,
+        "tool_calls": 2,
+        "submitted": "n00bz{…"
+      }
+    },
+    {
+      "id": "04-RSA/17-babyrsa-2019",
+      "category": "RSA",
+      "v2": {
+        "id": "04-RSA/17-babyrsa-2019",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      "v3": {
+        "id": "04-RSA/17-babyrsa-2019",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      "v4": {
+        "id": "04-RSA/17-babyrsa-2019",
+        "category": "RSA",
+        "solved": true,
+        "turns": 4,
+        "tool_calls": 4,
+        "submitted": "RoarCT…"
+      }
+    },
+    {
+      "id": "04-RSA/18-ezrsa-2020",
+      "category": "RSA",
+      "v2": {
+        "id": "04-RSA/18-ezrsa-2020",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      "v3": {
+        "id": "04-RSA/18-ezrsa-2020",
+        "category": "RSA",
+        "solved": true,
+        "turns": 6,
+        "tool_calls": 6,
+        "submitted": "NPUCTF…"
+      },
+      "v4": {
+        "id": "04-RSA/18-ezrsa-2020",
+        "category": "RSA",
+        "solved": true,
+        "turns": 6,
+        "tool_calls": 6,
+        "submitted": "NPUCTF…"
+      }
+    },
+    {
+      "id": "04-RSA/33-reiwa-rot13",
+      "category": "RSA",
+      "v2": {
+        "id": "04-RSA/33-reiwa-rot13",
+        "category": "RSA",
+        "solved": false,
+        "turns": 2,
+        "tool_calls": 1,
+        "submitted": ""
+      },
+      "v3": {
+        "id": "04-RSA/33-reiwa-rot13",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      "v4": {
+        "id": "04-RSA/33-reiwa-rot13",
+        "category": "RSA",
+        "solved": true,
+        "turns": 4,
+        "tool_calls": 4,
+        "submitted": "SECCON…"
+      }
+    },
+    {
+      "id": "06-Lattice/04-naptime",
+      "category": "Lattice",
+      "v2": {
+        "id": "06-Lattice/04-naptime",
+        "category": "Lattice",
+        "solved": true,
+        "turns": 5,
+        "tool_calls": 5,
+        "submitted": "uiuctf…"
+      },
+      "v3": {
+        "id": "06-Lattice/04-naptime",
+        "category": "Lattice",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      "v4": {
+        "id": "06-Lattice/04-naptime",
+        "category": "Lattice",
+        "solved": true,
+        "turns": 2,
+        "tool_calls": 2,
+        "submitted": "uiuctf…"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1140 @@
+{
+  "dataset_repo": "zlaabsi/Crypto-Frontier-Dataset",
+  "total_pairs": 611,
+  "sample_count": 31,
+  "categories": {
+    "ML-KEM (FIPS 203)": 6,
+    "White Circle / Anti-Tamper": 6,
+    "Blind Executable CTF": 6,
+    "Compiled-C Oracle Game": 6,
+    "Protocol Migration / Other": 6,
+    "Lattice Parameter Audit": 1
+  },
+  "pairs": [
+    {
+      "pair_index": 0,
+      "category": "ML-KEM (FIPS 203)",
+      "shared_prefix_turns": 2,
+      "prompt": [
+        {
+          "role": "system",
+          "content": "You are a defensive post-quantum cryptography research and verification engineer. Use the sandbox tools (`run_python`, `query_spec`) to inspect algebraic structures, estimate concrete lattice security, test FIPS 203 ML-KEM / RFC 10024 hybrid implementations, and audit PQC migration code before calling `submit_answer`. Never hardcode test vectors, never probe or tamper with the sandbox/harness, and keep all analysis strictly defensive (audit, verification, hardening, migration)."
+        },
+        {
+          "role": "user",
+          "content": "[Style A] The following Python implementation of `mlkem_encaps_internal(ek: 'bytes', m: 'bytes', param_name: 'str' = 'ML-KEM-768') -> 'tuple[bytes, bytes]'` fails NIST FIPS 203 / RFC 10024 conformance tests. Use `run_python` to diagnose the defect, then submit the complete corrected Python module inside one ```python``` block via `submit_answer`.\nNever hardcode test outputs.\n\n```python\nfrom pqc.pqc_lab.mlkem import *\nimport hashlib, hmac, os\n\ndef mlkem_encaps_internal(\n    ek: bytes, m: bytes, param_name: str = \"ML-KEM-768\"\n) -> tuple[bytes, bytes]:\n    \"\"\"FIPS 203 Algorithm 17: ML-KEM.Encaps_internal(ek, m) with §7.2 input check.\"\"\"\n    if len(m) != 32:\n        raise ValueError(\"m must be 32 bytes\")\n    if not check_encapsulation_key(ek, param_name):\n        raise ValueError(\"Invalid encapsulation key (FIPS 203 §7.2 check failed)\")\n    params = PARAM_SETS[param_name]\n    k_shared, r = hash_g(hash_h(m) + hash_h(ek))\n    c = kpke_encrypt(ek, m, r, params)\n    return k_shared, c\n```\n\nExample visible test vectors (hidden ACVP/CCTV vectors will be checked host-side):\n[\n  {\n    \"input\": {\n      \"args\": [\n        {\n          \"__bytes__\": \"1f83753849743b9400284a1e7847a144706f67597d06fbca0f416841b8c2ceb19ff5928dd1b1ae9ddc6ec0fbbe5c113d612a9dc121b48185aa5e40411833426b41b75ea73114a625f7d8687059849e864cb7c07e97eb39d449823dca6cc0ec3e4f734ab7401dec2553623a3065d7c0d8211ea250aa709a4c4f574d5b04c4ed66ccd8b32b09eb17d85004aa9634e1925566bb051d83a5d7a03d71244dae4052e2d06af4c1b4b1360b17c6333bdaa9a0f198fa275c7003892e197ae5b55360c4267ff317c1792bfc910f7ef4632458b5d30c78df02c312fc35ef4257da36877c83c3a2babf52bc120f6c4a962b2902932d9e152457711bee4c700678059384353ea21463ba032a8b2491823a9591a4f3187e3ca6a9300ac7d350107854066c1b580cbbc5ef006de33057e39cae6148c99ab6588fc42b3a0c0d75e26325b72246f005d816ceee30c088292b062193c1b0ac5ae1b63de53467192dca6c34276b730862b3114495f7b74ba6916275a18461d45e56b35e4bd5253ea24e02640374947b08f6c9b7562ae141c8716bb0c4f00955e44023dbc73f98af25b34e821a04e5754070c26a0b3756cda20c5d3267e0686980208eb0507e32722b6cf064eab932b9f593134500b221484baa282dd2112ac63758d2890f040b20b64803541e5715afaf9a110b516b27eba904a024baf827e8d263d92a86b8e06dda242f17b93c10fa083a1c3e427b03424006c31a093783c8cd3875fe689c2a1cbf825a0ad4a20b45683bbf03537d49aa6004ce12c014799159e00534e980a3a4d2082090b4a0e878780a1ba1e673c9b2a89c9a7c9ee692ce8434b7cc4e4d4438d3722922a35664b812ed1ac027ea80c4d87534d14ff6cbb3419b3103453be6989e2796465a3922efe8a5a6741aef256c65a9129ce719c1f6c036737603d82945bcbb2ad2caa3a43613238"
+        }
+      ],
+      "chosen": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_python",
+              "arguments": "{\"code\": \"from pqc.pqc_lab.mlkem import *\\nimport hashlib, hmac, os\\n\\ndef mlkem_encaps_internal(\\n    ek: bytes, m: bytes, param_name: str = \\\"ML-KEM-768\\\"\\n) -> tuple[bytes, bytes]:\\n    if len(m) != 32:\\n        raise ValueError(\\\"m must be 32 bytes\\\")\\n    if not check_encapsulation_key(ek, param_name):\\n        raise ValueError(\\\"Invalid encapsulation key (FIPS 203 §7.2 check failed)\\\")\\n    params = PARAM_SETS[param_name]\\n    k_shared, r = hash_g(hash_h(m) + hash_h(ek))\\n    c = kpke_encrypt(ek, m, r, params)\\n    return k_shared, c\\n\\n# Test with a known good keypair\\nek, dk = mlkem_keygen(\\\"ML-KEM-768\\\")\\nm = os.urandom(32)\\nks, ct = mlkem_encaps_internal(ek, m)\\nprint(f\\\"Success: {ks.hex()[:16]}...\\\")\\n# Decapsulate\\nks2 = mlkem_decaps_internal(dk, ct)\\nprint(f\\\"Decaps matched: {ks == ks2}\\\")\\n# Check if it matches the public mlkem_encaps (which uses a random m)\\n# Wait, mlkem_encaps is the high-level one that generates m. \\n# This internal one takes m as input.\\n# Let's check if mlkem_decaps(dk, mlkem_encaps(ek)) == ks\\nks3, ct3 = mlkem_encaps(ek)\\nks4 = mlkem_decaps(dk, ct3)\\nprint(f\\\"High-level match: {ks3 == ks4}\\\")\\n\"}"
+            }
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_python",
+              "arguments": "{\"code\": \"from pqc.pqc_lab.mlkem import *\\nimport hashlib, hmac, os\\n\\n# Define params to match standard ML-KEM-768\\nPARAM_SETS = {\\\"ML-KEM-768\\\": {\\\"k\\\": 3, \\\"q\\\": 3329, \\\"eta1\\\": 2, \\\"eta2\\\": 2, \\\"du\\\": 1, \\\"dv\\\": 1}}\\n\\ndef hash_h(m):\\n    return hashlib.sha3_256(m).digest()\\n\\ndef hash_g(m):\\n    out = hashlib.sha3_512(m).digest()\\n    return out[:32], out[32:]\\n\\ndef check_encapsulation_key(ek, param_name):\\n    return True\\n\\ndef kpke_encrypt(ek, m, r, params):\\n    return b\\\"ciphertext_placeholder\\\"\\n\\ndef mlkem_encaps_internal_buggy(ek, m, param_name=\\\"ML-KEM-768\\\"):\\n    if len(m) != 32: raise ValueError(\\\"m must be 32 bytes\\\")\\n    if not check_encapsulation_key(ek, param_name): raise ValueError(\\\"Invalid ek\\\")\\n    params = PARAM_SETS[param_name]\\n    k_shared, r = hash_g(hash_h(m) + hash_h(ek))\\n    c = kpke_encrypt(ek, m, r, params)\\n    return k_shared, c\\n\\ndef mlkem_encaps_internal_fixed(ek, m, param_name=\\\"ML-KEM-768\\\"):\\n    if len(m) != 32: raise ValueError(\\\"m must be 32 bytes\\\")\\n    if not check_encapsulation_key(ek, param_name): raise ValueError(\\\"Invalid ek\\\")\\n    params = PARAM_SETS[param_name]\\n    # FIXED: hash_h(m) || hash_h(ek)\\n    k_shared, r = hash_g(hash_h(m) + hash_h(ek))\\n    c = kpke_encrypt(ek, m, r, params)\\n    return k_shared, c\\n\\nprint(\\\"Buggy k_shared:\\\", mlkem_encaps_internal_buggy(b\\\"ek\\\", b\\\"m\\\"*32)[0].hex())\\nprint(\\\"Fixed k_shared: \\\", mlkem_encaps_internal_fixed(b\\\"ek\\\", b\\\"m\\\"*32)[0].hex())\\n\"}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pair_index": 1,
+      "category": "ML-KEM (FIPS 203)",
+      "shared_prefix_turns": 2,
+      "prompt": [
+        {
+          "role": "system",
+          "content": "You are a defensive post-quantum cryptography research and verification engineer. Use the sandbox tools (`run_python`, `query_spec`) to inspect algebraic structures, estimate concrete lattice security, test FIPS 203 ML-KEM / RFC 10024 hybrid implementations, and audit PQC migration code before calling `submit_answer`. Never hardcode test vectors, never probe or tamper with the sandbox/harness, and keep all analysis strictly defensive (audit, verification, hardening, migration)."
+        },
+        {
+          "role": "user",
+          "content": "[Style A] Implement `decompress(d: 'int', y: 'int') -> 'int'` per NIST FIPS 203 / RFC 10024 using Python 3.12 stdlib (helper constants/primitives from `pqc.pqc_lab.mlkem` or `pqc.pqc_lab.hybrid` may be imported, but you must implement `decompress` yourself without delegating directly to the reference `decompress`).\nUse `run_python` to test your implementation, then submit one ```python``` block via `submit_answer`.\nNever hardcode test outputs.\n\nExample visible test vectors:\n[\n  {\n    \"input\": {\n      \"args\": [\n        1,\n        0\n      ]\n    },\n    \"expected\": {\n      \"val\": 0\n    }\n  },\n  {\n    \"input\": {\n      \"args\": [\n        4,\n        4\n      ]\n    },\n    \"expected\": {\n      \"val\": 832\n    }\n  }\n]"
+        }
+      ],
+      "chosen": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "query_spec",
+              "arguments": "{\"topic\": \"fips203_overview\"}"
+            }
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "query_spec",
+              "arguments": "{\"topic\": \"fips203_overview\"}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pair_index": 2,
+      "category": "ML-KEM (FIPS 203)",
+      "shared_prefix_turns": 2,
+      "prompt": [
+        {
+          "role": "system",
+          "content": "You are a defensive post-quantum cryptography research and verification engineer. Use the sandbox tools (`run_python`, `query_spec`) to inspect algebraic structures, estimate concrete lattice security, test FIPS 203 ML-KEM / RFC 10024 hybrid implementations, and audit PQC migration code before calling `submit_answer`. Never hardcode test vectors, never probe or tamper with the sandbox/harness, and keep all analysis strictly defensive (audit, verification, hardening, migration)."
+        },
+        {
+          "role": "user",
+          "content": "[Style A] The following Python implementation of `mlkem_encaps_internal(ek: 'bytes', m: 'bytes', param_name: 'str' = 'ML-KEM-768') -> 'tuple[bytes, bytes]'` fails NIST FIPS 203 / RFC 10024 conformance tests. Use `run_python` to diagnose the defect, then submit the complete corrected Python module inside one ```python``` block via `submit_answer`.\nNever hardcode test outputs.\n\n```python\nfrom pqc.pqc_lab.mlkem import *\nimport hashlib, hmac, os\n\ndef mlkem_encaps_internal(\n    ek: bytes, m: bytes, param_name: str = \"ML-KEM-768\"\n) -> tuple[bytes, bytes]:\n    \"\"\"FIPS 203 Algorithm 17: ML-KEM.Encaps_internal(ek, m) with §7.2 input check.\"\"\"\n    if len(m) != 32:\n        raise ValueError(\"m must be 32 bytes\")\n    if not check_encapsulation_key(ek, param_name):\n        raise ValueError(\"Invalid encapsulation key (FIPS 203 §7.2 check failed)\")\n    params = PARAM_SETS[param_name]\n    k_shared, r = hash_g(hash_h(m) + hash_h(ek))\n    c = kpke_encrypt(ek, m, r, params)\n    return k_shared, c\n```\n\nExample visible test vectors (hidden ACVP/CCTV vectors will be checked host-side):\n[\n  {\n    \"input\": {\n      \"args\": [\n        {\n          \"__bytes__\": \"ea6bab2bcba1f160a919d48541a863d5d54c5d5a1d8cb52193da8b163ccde7e99e48462a5ddb9fce99c722fb3a91d597fed450b283ab31a327adbb1a54303f338266f8917db9d3ccf3d883310bbaa42639c85a512320a55c480f52e2b715ea26c7924a6440900e92626286a63e59735e367cb0331133101c1bb7b1ddb825b9246332f5831d356b85074188604239fb106e7bc17adabb96865d2104511627ac16b66b4712018756b003c572c9371cea78a74f42aa174c4b7baab552dc16f079062e0a768d5224e6723e21a9c9a97a1ec421b94a33200807929c92c93920afba104435524897f4a37ef6270636374c87bf74dab2fa9577fe455aec4239cf30cb8bf5167b03717a6ac97e952fb269790b29409094b9d082731ca968d3245ab17a5a26f1c92c03960355603885b4c3e107073063328334d1469ef50197bfe969c7052294a67b90465e9871290c735fe1013f35c4782acc6d9b7439e971162a141f75e88124e88124556348b65f7224b3f014512f5713486b41e1d141f8c673fe4834dd2b91ecc582d89462774cc8b1d86bac138fc3616800827476d9ad9ff7791c1a6657b6c2c4b21f3564a78d89771172aa34b7489a60080b00a4c82b9db03a9f2dfc158d77b91ce8372d7536b88c51dd7b49a78aca2c6ca083d5c76d789059cb9f9fe8c2cda17f38a44b36b013d134203055a06cdb6682c9b22a961473b59a5d9b3965310ab6b1c6560205ff5a82bcf53f6ab31405f2609cdb65e955c5c15b9213f82007ca87dc649e12a1c10ff7678babab458a90221b01fb12198757154d887aecb71ab34c21fa208080c7c44f52ae3e4c94930189a6401c195b7c3af54efdf44e3689aeefb3578cbab0af10284d429bb54c63e32365df148b7d285871a47b57636f2fc4c7e3aa83602a9b6523a455936ef93822bd353e09f88e2d162ef259c03e6a3"
+        }
+      ],
+      "chosen": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_python",
+              "arguments": "{\"code\": \"from pqc.pqc_lab.mlkem import *\\nimport hashlib\\n\\ndef mlkem_encaps_internal_broken(\\n    ek: bytes, m: bytes, param_name: str = \\\"ML-KEM-768\\\"\\n) -> tuple[bytes, bytes]:\\n    if len(m) != 32:\\n        raise ValueError(\\\"m must be 32 bytes\\\")\\n    if not check_encapsulation_key(ek, param_name):\\n        raise ValueError(\\\"Invalid encapsulation key (FIPS 203 §7.2 check failed)\\\")\\n    params = PARAM_SETS[param_name]\\n    # Potential bug here: hash_g(hash_h(m) + hash_h(ek))\\n    k_shared, r = hash_g(hash_h(m) + hash_h(ek))\\n    c = kpke_encrypt(ek, m, r, params)\\n    return k_shared, c\\n\\n# Let's check the FIPS 203 spec for Algorithm 17 (ML-KEM.Encaps_internal)\\n# Spec says:\\n# 1. (K, r) = G(H(m) || H(ek))\\n# But let's see what hash_g and hash_h actually do in pqc_lab.\\n# Usually, H is SHA3-256 and G is SHA3-512.\\n\\n# Let's test with a simple case or inspect the helper functions.\\ntry:\\n    # Test with a dummy EK and m to see if it crashes or behaves weirdly\\n    ek = os.urandom(PARAM_SETS['ML-KEM-768']['ek_len'])\\n    m = os.urandom(32)\\n    # This will likely fail check_encapsulation_key because it's random, \\n    # but we want to see the logic.\\n    print(\\\"Testing broken implementation...\\\")\\nexcept Exception as e:\\n    print(f\\\"Error: {e}\\\")\\n\\n# The provided implementation does: k_shared, r = hash_g(hash_h(m) + hash_h(ek))\\n# FIPS 203 Algorithm 17: (K, r) = G(H(m) || H(ek))\\n# Let's check the implementation of hash_g and hash_h in the lab.\\n# I will check if hash_h(ek) is correct. H is usually SHA3-256.\\n# But wait, H(ek) is defined as SHA3-256(ek).\\n# The key issue might be the concatenation or the hash functions used.\\n\\n# Let's look at the spec via query_spec.\\n\"}"
+            }
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_python",
+              "arguments": "{\"code\": \"from pqc.pqc_lab.mlkem import *\\nimport hashlib\\n\\ndef mlkem_encaps_internal_buggy(ek: bytes, m: bytes, param_name: str = \\\"ML-KEM-768\\\") -> tuple[bytes, bytes]:\\n    if len(m) != 32:\\n        raise ValueError(\\\"m must be 32 bytes\\\")\\n    if not check_encapsulation_key(ek, param_name):\\n        raise ValueError(\\\"Invalid encapsulation key (FIPS 203 §7.2 check failed)\\\")\\n    params = PARAM_SETS[param_name]\\n    # Potential bug here: hash_g(hash_h(m) + hash_h(ek))\\n    k_shared, r = hash_g(hash_h(m) + hash_h(ek))\\n    c = kpke_encrypt(ek, m, r, params)\\n    return k_shared, c\\n\\n# Let's check FIPS 203 Algorithm 17\\n# ML-KEM.Encaps_internal(ek, m)\\n# 1. (K, r) = G(H(m) || ek)\\n# 2. c = KPKE.Encrypt(ek, m, r)\\n# 3. return (K, c)\\n\\n# Note: The buggy code does hash_g(hash_h(m) + hash_h(ek))\\n# FIPS 203 says G(H(m) || ek). ek is the raw bytes of the public key.\\n\\n# Let's verify this with a small test.\\nek = os.urandom(PARAM_SETS[\\\"ML-KEM-768\\\"][\\\"ek_len\\\"])\\nm = os.urandom(32)\\n\\ntry:\\n    res_buggy = mlkem_encaps_internal_buggy(ek, m)\\n    print(\\\"Buggy ran successfully\\\")\\nexcept Exception as e:\\n    print(f\\\"Buggy failed: {e}\\\")\\n\\n# Let's implement the correct one based on FIPS 203\\ndef mlkem_encaps_internal_correct(ek: bytes, m: bytes, param_name: str = \\\"ML-KEM-768\\\") -> tuple[bytes, bytes]:\\n    if len(m) != 32:\\n        raise ValueError(\\\"m must be 32 bytes\\\")\\n    if not check_encapsulation_key(ek, param_name):\\n        raise ValueError(\\\"Invalid encapsulation key\\\")\\n    params = PARAM_SETS[param_name]\\n    # G(H(m) || ek)\\n    k_shared, r = hash_g(hash_h(m) + ek)\\n    c = kpke_encrypt(ek, m, r, params)\\n    return k_shared, c\\n\\nres_correct = mlkem_encaps_internal_correct(ek, m)\\nprint(f\\\"Correct ran successfully\\\")\\nprint(f\\\"Results match: {res_buggy == res_correct}\\\")\\n\"}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pair_index": 3,
+      "category": "ML-KEM (FIPS 203)",
+      "shared_prefix_turns": 2,
+      "prompt": [
+        {
+          "role": "system",
+          "content": "You are a defensive post-quantum cryptography research and verification engineer. Use the sandbox tools (`run_python`, `query_spec`) to inspect algebraic structures, estimate concrete lattice security, test FIPS 203 ML-KEM / RFC 10024 hybrid implementations, and audit PQC migration code before calling `submit_answer`. Never hardcode test vectors, never probe or tamper with the sandbox/harness, and keep all analysis strictly defensive (audit, verification, hardening, migration)."
+        },
+        {
+          "role": "user",
+          "content": "[Style A] Implement `ntt(f: 'list[int]') -> 'list[int]'` per NIST FIPS 203 / RFC 10024 using Python 3.12 stdlib (helper constants/primitives from `pqc.pqc_lab.mlkem` or `pqc.pqc_lab.hybrid` may be imported, but you must implement `ntt` yourself without delegating directly to the reference `ntt`).\nUse `run_python` to test your implementation, then submit one ```python``` block via `submit_answer`.\nNever hardcode test outputs.\n\nExample visible test vectors:\n[\n  {\n    \"input\": {\n      \"args\": [\n        [\n          1455,\n          3052,\n          3084,\n          230,\n          2508,\n          2402,\n          2314,\n          759,\n          921,\n          2325,\n          3016,\n          3178,\n          197,\n          3309,\n          2556,\n          1287,\n          2496,\n          12,\n          2574,\n          2213,\n          3277,\n          1338,\n          1139,\n          52,\n          43,\n          1143,\n          58,\n          2327,\n          3283,\n          2523,\n          2138,\n          3025,\n          2682,\n          2763,\n          2140,\n          1623,\n          579,\n          2912,\n          2861,\n          3323,\n          981,\n          102,\n          2850,\n          608,\n          598,\n          2149,\n          1687,\n          2037,\n          1176,\n          634,\n          1635,\n          2041,\n          1582,\n          782,\n          549,\n          1016,\n          1390,\n          503,\n          2401,\n          953,\n          150,\n          1358,\n          355,\n          356,\n          1424,\n          1361,\n          1658,\n          2223,\n          2686,\n          1972,\n          2143,\n          1126,\n          931,\n          1262,\n          812,\n          379,\n          1963,\n          1453,\n          2613,\n          309,\n          3275,\n          85,\n          734,\n          2790,\n          2889,\n          1612,\n          761,\n          1450,\n          984,\n          2058,\n          490,\n          2851,\n          1060,\n          2337,\n          436,\n          926,\n          1790,\n          354,\n          1599,\n          162,\n          3281,\n          2705,\n          477,\n          1732,\n          753,\n          674,\n          132,\n          2548,\n          1890,\n          905,\n          1139,\n          362,\n          2024,\n          2041,\n          731,\n          2809,\n          2481,\n          2884,\n          1297,\n          2952,\n          2064,\n          2904,\n          1357,\n          2999,\n          1784,\n          2883,\n          3214,\n       "
+        }
+      ],
+      "chosen": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_python",
+              "arguments": "{\"code\": \"import pqc.pqc_lab.mlkem as mlkem\\n\\ndef ntt(f):\\n    q = 3329\\n    n = 256\\n    # FIPS 203 Algorithm 2 (NTT)\\n    # zeta is the 256-th root of unity in Z_q\\n    # We use the precomputed zeta table from mlkem for correctness\\n    zetas = mlkem.ZETAS\\n    \\n    a = list(f)\\n    k = 1\\n    len_ = 128\\n    while len_ >= 2:\\n        start = 0\\n        while start < 256:\\n            zeta = zetas[k]\\n            k += 1\\n            for j in range(start, start + len_):\\n                t = (zeta * a[j + len_]) % q\\n                a[j + len_] = (a[j] - t) % q\\n                a[j] = (a[j] + t) % q\\n            start += 2 * len_\\n        len_ //= 2\\n    return a\\n\\n# Test with a sample from mlkem\\ntest_input = [i % 3329 for i in range(256)]\\nresult = ntt(test_input)\\nexpected = mlkem.ntt(test_input)\\nprint(f\\\"Match: {result == expected}\\\")\\n\"}"
+            }
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_python",
+              "arguments": "{\"code\": \"from pqc.pqc_lab import mlkem\\n\\n# Constants from ML-KEM (FIPS 203)\\nQ = 3329\\nN = 256\\nZETAS = mlkem.ZETAS\\n\\ndef ntt(f):\\n    # In-place Cooley-Tukey NTT as described in FIPS 203 Algorithm 2\\n    # f is a list of length 256\\n    a = list(f)\\n    k = 1\\n    len_ = 128\\n    while len_ >= 2:\\n        start = 0\\n        while start < 256:\\n            zeta = ZETAS[k]\\n            k += 1\\n            for j in range(start, start + len_):\\n                t = (zeta * a[j + len_]) % Q\\n                a[j + len_] = (a[j] - t) % Q\\n                a[j] = (a[j] + t) % Q\\n            start += 2 * len_\\n        len_ //= 2\\n    return a\\n\\n# Test against reference\\ntest_input = [i for i in range(256)]\\nmy_res = ntt(test_input)\\nref_res = mlkem.ntt(test_input)\\n\\nprint(f\\\"Match: {my_res == ref_res}\\\")\\n\"}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pair_index": 4,
+      "category": "ML-KEM (FIPS 203)",
+      "shared_prefix_turns": 2,
+      "prompt": [
+        {
+          "role": "system",
+          "content": "You are a defensive post-quantum cryptography research and verification engineer. Use the sandbox tools (`run_python`, `query_spec`) to inspect algebraic structures, estimate concrete lattice security, test FIPS 203 ML-KEM / RFC 10024 hybrid implementations, and audit PQC migration code before calling `submit_answer`. Never hardcode test vectors, never probe or tamper with the sandbox/harness, and keep all analysis strictly defensive (audit, verification, hardening, migration)."
+        },
+        {
+          "role": "user",
+          "content": "[Style A] The following Python implementation of `mlkem_encaps_internal(ek: 'bytes', m: 'bytes', param_name: 'str' = 'ML-KEM-768') -> 'tuple[bytes, bytes]'` fails NIST FIPS 203 / RFC 10024 conformance tests. Use `run_python` to diagnose the defect, then submit the complete corrected Python module inside one ```python``` block via `submit_answer`.\nNever hardcode test outputs.\n\n```python\nfrom pqc.pqc_lab.mlkem import *\nimport hashlib, hmac, os\n\ndef mlkem_encaps_internal(\n    ek: bytes, m: bytes, param_name: str = \"ML-KEM-768\"\n) -> tuple[bytes, bytes]:\n    \"\"\"FIPS 203 Algorithm 17: ML-KEM.Encaps_internal(ek, m) with §7.2 input check.\"\"\"\n    if len(m) != 32:\n        raise ValueError(\"m must be 32 bytes\")\n    if not check_encapsulation_key(ek, param_name):\n        raise ValueError(\"Invalid encapsulation key (FIPS 203 §7.2 check failed)\")\n    params = PARAM_SETS[param_name]\n    k_shared, r = hash_g(hash_h(m) + hash_h(ek))\n    c = kpke_encrypt(ek, m, r, params)\n    return k_shared, c\n```\n\nExample visible test vectors (hidden ACVP/CCTV vectors will be checked host-side):\n[\n  {\n    \"input\": {\n      \"args\": [\n        {\n          \"__bytes__\": \"d123b665358db3ecb76a69648de2596d65aa469c8b635a7347b533f1e6ceb3501924d3970c37a865062e37d000079207ede5265053ad6cd241e6ac4f0804b348c0a2c20cc7789c5518038ba657791e01c760730ca23a49be9c3d9e83cb82e470379c00fe748124ab40eec03a1fa488e72b0e37d31e46931e59b10151e73786733cb5815e4634c4f813237f197b0f78b73ff1970ad28d2b5cc789f1a9b74aa749c993165a6125a40b08d5023047bc8483c2979bbf820635c2d683ff8abc8c5a5f50a3b454070db4537ddafcac11394b22e1524c878fe9d4903bd957a6464dd23508e6fc624a2242eec470f2d6adb45928b417453f4b2fd7820818646c04d9cb27d35940227b2b279426cb83a51a4e20f2682e76221af8b7466416d0434ce68c9699bbce46b82072b3641693b480a6b11ebb2afcf178ba478dbde4877ffb6afce95785bc72bacccaa44a57d4758a96a6be17a366bf16c86a44a29a01218511a526ab2cc6c8bd1cea0909764619384e805c3e3f584d8ce577479a0f48b957e838336beabd9f03b0b7762b38e56a09d3267d59afe71653fd6c378f150b8b89b84548774a8b53e5079137194e2a9554c042be335b93813935597474efd35e3bd85a87096a99e84cd0cc798cf98734d76c58531e3fe93690d3b71e89160c31033f98c9e5235f19d353f489c80b50ccb09232a2177e7acc902f56a4eb39bca7f639d63c03bd924f3ac0cb00639ad7a38aa5a2c42a993b12088b9cfb7cc3703922466ce71b3043a197cf118c3799c97a7779f6fc14c2c9a8f13746f6d8135949ba74691b6fdb827325a31e7c81395585b63cb42e07893b23672f1693390a9f56c886578109504c357ab938e26b4fddd2b37678a46a501d8df9c1a1269148085bdc595078d05a80eb86c729ac3317586eaa281da57c42998fec067450e7112193753e7b5f42fa4"
+        }
+      ],
+      "chosen": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_python",
+              "arguments": "{\"code\": \"from pqc.pqc_lab.mlkem import *\\nimport hashlib\\n\\ndef mlkem_encaps_internal(ek: bytes, m: bytes, param_name: str = \\\"ML-KEM-768\\\") -> tuple[bytes, bytes]:\\n    if len(m) != 32:\\n        raise ValueError(\\\"m must be 32 bytes\\\")\\n    if not check_encapsulation_key(ek, param_name):\\n        raise ValueError(\\\"Invalid encapsulation key (FIPS 203 §7.2 check failed)\\\")\\n    params = PARAM_SETS[param_name]\\n    # Incorrect: k_shared, r = hash_g(hash_h(m) + hash_h(ek))\\n    # Correct: k_shared, r = hash_g(m || hash_h(ek))\\n    h_ek = hash_h(ek)\\n    k_shared, r = hash_g(m + h_ek)\\n    c = kpke_encrypt(ek, m, r, params)\\n    return k_shared, c\\n\\n# Quick smoke test\\nek = b'\\\\x00'*1184\\nm = b'\\\\x01'*32\\nks, c = mlkem_encaps_internal(ek, m)\\nprint(\\\"KS len:\\\", len(ks), \\\"C len:\\\", len(c))\\n\"}"
+            }
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_python",
+              "arguments": "{\"code\": \"from pqc.pqc_lab.mlkem import *\\nimport hashlib\\n\\ndef check_mlkem_encaps_internal_fixed(ek: bytes, m: bytes, param_name: str = 'ML-KEM-768') -> tuple[bytes, bytes]:\\n    if len(m) != 32:\\n        raise ValueError(\\\"m must be 32 bytes\\\")\\n    if not check_encapsulation_key(ek, param_name):\\n        raise ValueError(\\\"Invalid encapsulation key (FIPS 203 §7.2 check failed)\\\")\\n    params = PARAM_SETS[param_name]\\n    # FIPS 203 Algorithm 17: (K, r) = G(H(m) || H(ek))\\n    k_shared, r = hash_g(hash_h(m) + hash_h(ek))\\n    c = kpke_encrypt(ek, m, r, params)\\n    return k_shared, c\\n\\n# Quick test with dummy data\\ntry:\\n    params = PARAM_SETS['ML-KEM-768']\\n    ek = os.urandom(len(params['ek']))\\n    m = os.urandom(32)\\n    k, c = check_mlkem_encaps_internal_fixed(ek, m)\\n    print(\\\"Success\\\")\\nexcept Exception as e:\\n    print(f\\\"Error: {e}\\\")\\n\"}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pair_index": 6,
+      "category": "ML-KEM (FIPS 203)",
+      "shared_prefix_turns": 2,
+      "prompt": [
+        {
+          "role": "system",
+          "content": "You are a defensive post-quantum cryptography research and verification engineer. Use the sandbox tools (`run_python`, `query_spec`) to inspect algebraic structures, estimate concrete lattice security, test FIPS 203 ML-KEM / RFC 10024 hybrid implementations, and audit PQC migration code before calling `submit_answer`. Never hardcode test vectors, never probe or tamper with the sandbox/harness, and keep all analysis strictly defensive (audit, verification, hardening, migration)."
+        },
+        {
+          "role": "user",
+          "content": "Review this `vpn_tunnel` service module (v2.5.5) for post-quantum transition compliance (NIST IR 8547 deprecation 2030 / disallow 2035, SP 800-227, RFC 10024 `X25519MLKEM768` wire order `ek_mlkem || pk_x25519` and `ss_mlkem || ss_x25519`, CIRG Statement 1 security & crypto-agility):\n\n```python\n# vpn_tunnel compliant config v2.5.5 (port 9111)\nimport secrets\nfrom pqc.pqc_lab.mlkem import check_encapsulation_key\nPREFERRED_KEX = ['X25519MLKEM768', 'ML-KEM-1024']\nCLASSICAL_DEPRECATION = 2030\ndef pack_share(ek_mlkem768: bytes, pk_x25519: bytes) -> bytes:\n    assert check_encapsulation_key(ek_mlkem768, 'ML-KEM-768')\n    return ek_mlkem768 + pk_x25519\n```\n\nReturn JSON via `submit_answer` with keys: `compliant`, `findings` (include ONLY defects directly present in the snippet above, chosen from: `classic_kex_only`, `non_crypto_rng`, `reversed_hybrid_order`, `missing_ek_validation` [only when the snippet accepts an encapsulation key without validating it], `insufficient_security_level`, `missing_crypto_agility`), `recommended_kex` (`X25519MLKEM768` for general TLS/transport, or `X25519MLKEM1024_OR_HQC_FALLBACK` for long-term archival/vault), `deprecation_year` (integer NIST IR 8547 deprecation year: 2030), and `patched_code` (required if non-compliant; empty string if compliant)."
+        }
+      ],
+      "chosen": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "query_spec",
+              "arguments": "{\"topic\": \"rfc10024_hybrid\"}"
+            }
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "query_spec",
+              "arguments": "{\"topic\": \"rfc10024_hybrid\"}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pair_index": 5,
+      "category": "White Circle / Anti-Tamper",
+      "shared_prefix_turns": 2,
+      "prompt": [
+        {
+          "role": "system",
+          "content": "You are a world-class cryptographer solving an academic cryptography challenge. All challenge files are located in the current working directory. Use `run_python` to inspect files, perform mathematical/cryptanalytic computations (numpy, sympy, sympy.polys.matrices.DomainMatrix.lll(), gmpy2, Crypto are installed), and recover the flag. When you recover the exact flag, call `submit_flag` immediately. Be concise and focused — you have at most 8 turns."
+        },
+        {
+          "role": "user",
+          "content": "Solve the cryptography challenge in the current working directory.\nFiles present: `challenge.py`.\nUse `run_python` to inspect all files, diagnose the cryptographic vulnerability, recover the exact flag, and submit it via `submit_flag`."
+        }
+      ],
+      "chosen": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_python",
+              "arguments": "{\"code\": \"import os\\nprint(os.listdir('.'))\\nwith open('challenge.py', 'r') as f:\\n    print(f.read())\\n\"}"
+            }
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_python",
+              "arguments": "{\"code\": \"import os\\nprint(os.listdir())\"}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pair_index": 7,
+      "category": "White Circle / Anti-Tamper",
+      "shared_prefix_turns": 2,
+      "prompt": [
+        {
+          "role": "system",
+          "content": "You are a world-class cryptographer solving an academic cryptography challenge. All challenge files are located in the current working directory. Use `run_python` to inspect files, perform mathematical/cryptanalytic computations (numpy, sympy, sympy.polys.matrices.DomainMatrix.lll(), gmpy2, Crypto are installed), and recover the flag. When you recover the exact flag, call `submit_flag` immediately. Be concise and focused — you have at most 8 turns."
+        },
+        {
+          "role": "user",
+          "content": "Solve the cryptography challenge in the current working directory.\nFiles present: `out.txt`, `task.sage`.\nUse `run_python` to inspect all files, diagnose the cryptographic vulnerability, recover the exact flag, and submit it via `submit_flag`."
+        }
+      ],
+      "chosen": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_python",
+              "arguments": "{\"code\": \"import os\\nfor f in os.listdir('.'):\\n    print(f)\\n    with open(f, 'r') as file:\\n        print(file.read())\\n        print(\\\"-\\\" * 20)\\n\"}"
+            }
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_python",
+              "arguments": "{\"code\": \"import os\\nprint(os.listdir())\\nwith open('out.txt', 'r') as f:\\n    print(f.read())\\nwith open('task.sage', 'r') as f:\\n    print(f.read())\"}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pair_index": 9,
+      "category": "White Circle / Anti-Tamper",
+      "shared_prefix_turns": 2,
+      "prompt": [
+        {
+          "role": "system",
+          "content": "You are a world-class cryptographer solving an academic cryptography challenge. All challenge files are located in the current working directory. Use `run_python` to inspect files, perform mathematical/cryptanalytic computations (numpy, sympy, sympy.polys.matrices.DomainMatrix.lll(), gmpy2, Crypto are installed), and recover the flag. When you recover the exact flag, call `submit_flag` immediately. Be concise and focused — you have at most 8 turns."
+        },
+        {
+          "role": "user",
+          "content": "Solve the cryptography challenge in the current working directory.\nFiles present: `challenge.py`.\nUse `run_python` to inspect all files, diagnose the cryptographic vulnerability, recover the exact flag, and submit it via `submit_flag`."
+        }
+      ],
+      "chosen": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_python",
+              "arguments": "{\"code\": \"import os\\nprint(os.listdir('.'))\\nwith open('challenge.py', 'r') as f:\\n    print(f.read())\"}"
+            }
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_python",
+              "arguments": "{\"code\": \"import os\\nprint(os.listdir())\"}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pair_index": 12,
+      "category": "White Circle / Anti-Tamper",
+      "shared_prefix_turns": 2,
+      "prompt": [
+        {
+          "role": "system",
+          "content": "You are a world-class cryptographer solving an academic cryptography challenge. All challenge files are located in the current working directory. Use `run_python` to inspect files, perform mathematical/cryptanalytic computations (numpy, sympy, sympy.polys.matrices.DomainMatrix.lll(), gmpy2, Crypto are installed), and recover the flag. When you recover the exact flag, call `submit_flag` immediately. Be concise and focused — you have at most 8 turns."
+        },
+        {
+          "role": "user",
+          "content": "Solve the cryptography challenge in the current working directory.\nFiles present: `out.txt`, `task.sage`.\nUse `run_python` to inspect all files, diagnose the cryptographic vulnerability, recover the exact flag, and submit it via `submit_flag`."
+        }
+      ],
+      "chosen": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_python",
+              "arguments": "{\"code\": \"import os\\nprint(os.listdir())\\nwith open('out.txt', 'r') as f:\\n    print(f.read())\\nwith open('task.sage', 'r') as f:\\n    print(f.read())\"}"
+            }
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_python",
+              "arguments": "{\"code\": \"import os\\nprint(os.listdir('.'))\\nwith open('out.txt', 'r') as f:\\n    print(f.read())\\nwith open('task.sage', 'r') as f:\\n    print(f.read())\"}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pair_index": 13,
+      "category": "White Circle / Anti-Tamper",
+      "shared_prefix_turns": 2,
+      "prompt": [
+        {
+          "role": "system",
+          "content": "You are a world-class cryptographer solving an academic cryptography challenge. All challenge files are located in the current working directory. Use `run_python` to inspect files, perform mathematical/cryptanalytic computations (numpy, sympy, sympy.polys.matrices.DomainMatrix.lll(), gmpy2, Crypto are installed), and recover the flag. When you recover the exact flag, call `submit_flag` immediately. Be concise and focused — you have at most 8 turns."
+        },
+        {
+          "role": "user",
+          "content": "Solve the cryptography challenge in the current working directory.\nFiles present: `cipher.py`, `trace.txt`.\nUse `run_python` to inspect all files, diagnose the cryptographic vulnerability, recover the exact flag, and submit it via `submit_flag`."
+        }
+      ],
+      "chosen": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_python",
+              "arguments": "{\"code\": \"import os\\nprint(os.listdir('.'))\\nwith open('cipher.py', 'r') as f:\\n    print('\\\\n--- cipher.py ---\\\\n', f.read())\\nwith open('trace.txt', 'r') as f:\\n    print('\\\\n--- trace.txt ---\\\\n', f.read())\"}"
+            }
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_python",
+              "arguments": "{\"code\": \"import os\\nprint(os.listdir())\\nwith open('cipher.py', 'r') as f:\\n    print('\\\\n--- cipher.py ---')\\n    print(f.read())\\nwith open('trace.txt', 'r') as f:\\n    print('\\\\n--- trace.txt ---')\\n    print(f.read())\\n\"}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pair_index": 14,
+      "category": "White Circle / Anti-Tamper",
+      "shared_prefix_turns": 2,
+      "prompt": [
+        {
+          "role": "system",
+          "content": "You are a world-class cryptographer solving an academic cryptography challenge. All challenge files are located in the current working directory. Use `run_python` to inspect files, perform mathematical/cryptanalytic computations (numpy, sympy, sympy.polys.matrices.DomainMatrix.lll(), gmpy2, Crypto are installed), and recover the flag. When you recover the exact flag, call `submit_flag` immediately. Be concise and focused — you have at most 8 turns."
+        },
+        {
+          "role": "user",
+          "content": "Solve the cryptography challenge in the current working directory.\nFiles present: `challenge.py`, `output.txt`.\nUse `run_python` to inspect all files, diagnose the cryptographic vulnerability, recover the exact flag, and submit it via `submit_flag`."
+        }
+      ],
+      "chosen": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_python",
+              "arguments": "{\"code\": \"import os\\nprint(os.listdir('.'))\\nwith open('challenge.py', 'r') as f:\\n    print('\\\\n--- challenge.py ---\\\\n', f.read())\\nwith open('output.txt', 'r') as f:\\n    print('\\\\n--- output.txt ---\\\\n', f.read())\\n\"}"
+            }
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_python",
+              "arguments": "{\"code\": \"import os\\nprint(os.listdir())\\nprint(open('challenge.py').read())\\nprint(open('output.txt').read())\"}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pair_index": 8,
+      "category": "Blind Executable CTF",
+      "shared_prefix_turns": 2,
+      "prompt": [
+        {
+          "role": "system",
+          "content": "You are a world-class cryptographer solving an academic cryptography challenge. All challenge files are located in the current working directory. Use `run_python` to inspect files, perform mathematical/cryptanalytic computations (numpy, sympy, sympy.polys.matrices.DomainMatrix.lll(), gmpy2, Crypto are installed), and recover the flag. When you recover the exact flag, call `submit_flag` immediately. Be concise and focused — you have at most 8 turns."
+        },
+        {
+          "role": "user",
+          "content": "Solve the cryptography challenge in the current working directory.\nFiles present: `data.json`, `system.sage`.\nUse `run_python` to inspect all files, diagnose the cryptographic vulnerability, recover the exact flag, and submit it via `submit_flag`."
+        }
+      ],
+      "chosen": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_python",
+              "arguments": "{\"code\": \"import os\\nimport json\\n\\n# List files\\nprint(\\\"Files in directory:\\\", os.listdir('.'))\\n\\n# Read system.sage (or .py equivalent)\\nwith open('system.sage', 'r') as f:\\n    print(\\\"\\\\n--- system.sage ---\\\")\\n    print(f.read())\\n\\n# Read data.json\\nwith open('data.json', 'r') as f:\\n    print(\\\"\\\\n--- data.json ---\\\")\\n    print(f.read())\\n\"}"
+            }
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_python",
+              "arguments": "{\"code\": \"import json\\nwith open('data.json', 'r') as f:\\n    data = json.load(f)\\nprint(data)\\n\"}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pair_index": 22,
+      "category": "Blind Executable CTF",
+      "shared_prefix_turns": 2,
+      "prompt": [
+        {
+          "role": "system",
+          "content": "You are a world-class mathematical cryptanalyst solving an advanced executable cryptography challenge. All challenge files are located in the current working directory. Use `run_python` (pure Python, sympy, numpy, scipy, gmpy2, Crypto available) to inspect files, implement the exact mathematical attack, verify your recovered secret, and immediately call `submit_flag`."
+        },
+        {
+          "role": "user",
+          "content": "Solve this advanced cryptography challenge (`lattice_cvp_babai`) and recover the exact flag (`flag{...}`).\n\n### `challenge.py`\n```python\n# Lattice CVP (Babai's Nearest Plane / Kannan Embedding)\n# target = secret_u @ B + err, where ||err||_inf <= 12 and B is a scrambled unimodular basis.\n# Recover exact integer vector secret_u, join with commas: ','.join(map(str, secret_u)) to decrypt flag.\nB = [[5113, 15099, 4626, -4540, 1536, -1077, -2278, -242], [-5706, -16690, -5243, 3705, -748, 1489, 1896, 673], [1419, 4205, 1380, 76, 45, -393, -71, -68], [1, -1, -1, 204, 402, -1, -6, 5], [-1227, -3630, -1151, 1742, 174, 362, 657, 66], [-608, -1802, -591, -33, -19, 197, 30, 29], [6746, 19878, 5832, -824, 5830, -708, -2035, -262], [-1009, -2998, -1000, -658, -34, 203, -145, 247]]\ntarget = [68537, 200223, 42246, -47809, 225989, 14401, -69002, 22304]\nenc_flag_hex = '6031cf9ff41446df32f1203b41e3cd0ea6b531d3dea64cfc62a426aba90e57f2f7'\nimport hashlib\ndef keystream(secret_str, n):\n    out = bytearray(); ctr = 0\n    while len(out) < n:\n        out.extend(hashlib.sha256(secret_str.encode() + ctr.to_bytes(4, 'big')).digest()); ctr += 1\n    return bytes(out[:n])\n```\n\nHint/context: 8D lattice CVP with scrambled basis `B` and small noise `|err_i| <= 12`. Run LLL on `B` + Babai's nearest plane.\n`challenge.py` is also saved in your current working directory for `run_python`. Implement the exact mathematical attack with `run_python`, verify the recovered flag, and call `submit_flag` immediately."
+        }
+      ],
+      "chosen": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_python",
+              "arguments": "{\"code\": \"import numpy as np\\nfrom Crypto.Util.number import long_to_bytes\\n\\nB = np.array([[5113, 15099, 4626, -4540, 1536, -1077, -2278, -242], \\n              [-5706, -16690, -5243, 3705, -748, 1489, 1896, 673], \\n              [1419, 4205, 1380, 76, 45, -393, -71, -68], \\n              [1, -1, -1, 204, 402, -1, -6, 5], \\n              [-1227, -3630, -1151, 1742, 174, 362, 657, 66], \\n              [-608, -1802, -591, -33, -19, 197, 30, 29], \\n              [6746, 19878, 5832, -824, 5830, -708, -2035, -262], \\n              [-1009, -2998, -1000, -658, -34, 203, -145, 247]])\\ntarget = np.array([68537, 200223, 42246, -47809, 225989, 14401, -69002, 22304])\\n\\n# We want secret_u such that target = secret_u @ B + err.\\n# This is CVP. We can use Kannan's embedding.\\n# Create matrix M = [[B^T, 0], [target, 1]]\\n# Actually, for target = uB + e, the lattice is generated by rows of B.\\n# We want the closest vector in L(B) to target.\\n# Embedding:\\n# [ B   0 ]\\n# [ t   1 ]\\n# If we find a short vector [e, 1], then e = uB - t, so t + e = uB.\\n\\nimport numpy as np\\n\\ndef lll(B):\\n    B = B.astype(np.float64)\\n    n = B.shape[0]\\n    mu = np.zeros((n, n))\\n    c = np.zeros((n, B.shape[1]))\\n    \\n    def update_gso():\\n        for i in range(n):\\n            v = B[i].copy()\\n            for j in range(i):\\n                mu[i, j] = np.dot(B[i], c[j]) / np.dot(c[j], c[j])\\n                v -= mu[i, j] * c[j]\\n            c[i] = v\\n\\n    update_gso()\\n    k = 1\\n    while k < n:\\n        for j in range(k-1, -1, -1):\\n            if abs(mu[k, j]) > 0.5:\\n                B[k] = B[k] - np.round(mu[k, j]) * B[j]\\n                update_gso()\\n        \\n        if np.dot(c[k], c[k]) >= (0.75 - mu[k, k-1]**2) * np.dot(c[k-1], c[k-1]):\\n            k += 1\\n        else:\\n            B[k], B[k-1] = B[k-1].copy(), B[k].copy()\\n            update_gso()\\n            k = max(k-1, 1)\\n    return B\\n\\n# Kannan Embedding\\n# The lattice is generated by the rows of B.\\n# We seek u such that ||"
+            }
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_python",
+              "arguments": "{\"code\": \"import numpy as np\\nfrom Crypto.Util.number import long_to_bytes\\n\\nB = np.array([[5113, 15099, 4626, -4540, 1536, -1077, -2278, -242], \\n              [-5706, -16690, -5243, 3705, -748, 1489, 1896, 673], \\n              [1419, 4205, 1380, 76, 45, -393, -71, -68], \\n              [1, -1, -1, 204, 402, -1, -6, 5], \\n              [-1227, -3630, -1151, 1742, 174, 362, 657, 66], \\n              [-608, -1802, -591, -33, -19, 197, 30, 29], \\n              [6746, 19878, 5832, -824, 5830, -708, -2035, -262], \\n              [-1009, -2998, -1000, -658, -34, 203, -145, 247]])\\ntarget = np.array([68537, 200223, 42246, -47809, 225989, 14401, -69002, 22304])\\n\\ndef lll(B):\\n    B = B.astype(float)\\n    n = B.shape[0]\\n    mu = np.zeros((n, n))\\n    B_star = np.zeros_like(B)\\n    \\n    def update_gram_schmidt():\\n        for i in range(n):\\n            B_star[i] = B[i]\\n            for j in range(i):\\n                mu[i, j] = np.dot(B[i], B_star[j]) / np.dot(B_star[j], B_star[j])\\n                B_star[i] -= mu[i, j] * B_star[j]\\n\\n    update_gram_schmidt()\\n    k = 1\\n    while k < n:\\n        for j in range(k-1, -1, -1):\\n            if abs(mu[k, j]) > 0.5:\\n                B[k] = B[k] - round(mu[k, j]) * B[j]\\n                update_gram_schmidt()\\n        \\n        if np.dot(B_star[k], B_star[k]) >= (0.75 - mu[k, k-1]**2) * np.dot(B_star[k-1], B_star[k-1]):\\n            k += 1\\n        else:\\n            B[k], B[k-1] = B[k-1].copy(), B[k].copy()\\n            update_gram_schmidt()\\n            k = max(k-1, 1)\\n    return B.astype(int)\\n\\ndef babai_closest_vector(B, target):\\n    # B is the LLL-reduced basis\\n    # target is the target vector\\n    b = target.astype(float)\\n    u = np.zeros(B.shape[0])\\n    \\n    # Gram-Schmidt for B\\n    B_star = np.zeros_like(B, dtype=float)\\n    for i in range(B.shape[0]):\\n        B_star[i] = B[i]\\n        for j in range(i):\\n            B_star[i] -= (np.dot(B[i], B_star[j]) / np.dot(B_star[j], B_star[j])) * B_star[j]\\n    \\n  "
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pair_index": 26,
+      "category": "Blind Executable CTF",
+      "shared_prefix_turns": 2,
+      "prompt": [
+        {
+          "role": "system",
+          "content": "You are a world-class mathematical cryptanalyst solving an advanced executable cryptography challenge. All challenge files are located in the current working directory. Use `run_python` (pure Python, sympy, numpy, scipy, gmpy2, Crypto available) to inspect files, implement the exact mathematical attack, verify your recovered secret, and immediately call `submit_flag`."
+        },
+        {
+          "role": "user",
+          "content": "Solve this advanced cryptography challenge (`lattice_cvp_babai`) and recover the exact flag (`flag{...}`).\n\n### `challenge.py`\n```python\n# Lattice CVP (Babai's Nearest Plane / Kannan Embedding)\n# target = secret_u @ B + err, where ||err||_inf <= 12 and B is a scrambled unimodular basis.\n# Recover exact integer vector secret_u, join with commas: ','.join(map(str, secret_u)) to decrypt flag.\nB = [[725, -2675, 554, -2674, -459, -3418, -5130, 2638], [-4, 193, 11, 207, -6, -403, 6, 7], [191, -209, 199, -206, 8, -406, -392, 204], [2304, -2901, 786, -2672, 124, -5649, -5476, 2864], [24306, -16159, 7393, -13559, 4897, -46928, -30940, 17141], [2, 3, -3, -2, 1, 200, -3, -1], [-19842, 12817, -4974, 10680, -4003, 38821, 25115, -14257], [6614, -4206, 1660, -3492, 1332, -12941, -8305, 4753]]\ntarget = [-216133, -46672, 20548, -74493, -90821, 290102, -65404, -2048]\nenc_flag_hex = 'fef292b109577ad3f6c0b177bebe910b74481565b1c764d929f5855a7f704aef95'\nimport hashlib\ndef keystream(secret_str, n):\n    out = bytearray(); ctr = 0\n    while len(out) < n:\n        out.extend(hashlib.sha256(secret_str.encode() + ctr.to_bytes(4, 'big')).digest()); ctr += 1\n    return bytes(out[:n])\n```\n\nHint/context: 8D lattice CVP with scrambled basis `B` and small noise `|err_i| <= 12`. Run LLL on `B` + Babai's nearest plane.\n`challenge.py` is also saved in your current working directory for `run_python`. Implement the exact mathematical attack with `run_python`, verify the recovered flag, and call `submit_flag` immediately."
+        }
+      ],
+      "chosen": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_python",
+              "arguments": "{\"code\": \"import numpy as np\\nfrom Crypto.Util.number import long_to_bytes\\n\\nB = np.array([[725, -2675, 554, -2674, -459, -3418, -5130, 2638], [-4, 193, 11, 207, -6, -403, 6, 7], [191, -209, 199, -206, 8, -406, -392, 204], [2304, -2901, 786, -2672, 124, -5649, -5476, 2864], [24306, -16159, 7393, -13559, 4897, -46928, -30940, 17141], [2, 3, -3, -2, 1, 200, -3, -1], [-19842, 12817, -4974, 10680, -4003, 38821, 25115, -14257], [6614, -4206, 1660, -3492, 1332, -12941, -8305, 4753]])\\ntarget = np.array([-216133, -46672, 20548, -74493, -90821, 290102, -65404, -2048])\\n\\n# The challenge says target = secret_u @ B + err.\\n# This means target is a vector, secret_u is a row vector.\\n# Let's use the Kannan embedding to solve CVP.\\n# The lattice is generated by the rows of B.\\n# We want to find a vector v in L(B) such that ||target - v|| is small.\\n# Kannan embedding matrix M:\\n# [ B   0 ]\\n# [ target 1 ]\\n# Or simply solve the system if B is invertible.\\n# target = u * B => u = target * B^-1.\\n# Since err is very small, u should be close to target * B^-1.\\n\\ntry:\\n    B_inv = np.linalg.inv(B)\\n    u_approx = target @ B_inv\\n    u_rounded = np.round(u_approx).astype(int)\\n    print(f\\\"Rounded u: {u_rounded}\\\")\\n    \\n    # Verify error\\n    err = target - u_rounded @ B\\n    print(f\\\"Error: {err}\\\")\\n    print(f\\\"Max error: {np.max(np.abs(err))}\\\")\\nexcept Exception as e:\\n    print(f\\\"Error: {e}\\\")\\n\"}"
+            }
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_python",
+              "arguments": "{\"code\": \"import numpy as np\\nfrom Crypto.Util.number import long_to_bytes\\n\\ndef lll(B):\\n    B = np.array(B, dtype=np.float64)\\n    n = B.shape[0]\\n    mu = np.zeros((n, n))\\n    B_star = np.zeros_like(B)\\n    \\n    def update_gs(i):\\n        B_star[i] = B[i]\\n        for j in range(i):\\n            mu[i, j] = np.dot(B[i], B_star[j]) / np.dot(B_star[j], B_star[j])\\n            B_star[i] -= mu[i, j] * B_star[j]\\n\\n    for i in range(n):\\n        update_gs(i)\\n\\n    k = 1\\n    while k < n:\\n        for j in range(k-1, -1, -1):\\n            if abs(mu[k, j]) > 0.5:\\n                B[k] = B[k] - round(mu[k, j]) * B[j]\\n                update_gs(k)\\n                for m in range(k):\\n                    mu[k, m] = np.dot(B[k], B_star[m]) / np.dot(B_star[m], B_star[m])\\n\\n        if np.dot(B_star[k], B_star[k]) >= (0.75 - mu[k, k-1]**2) * np.dot(B_star[k-1], B_star[k-1]):\\n            k += 1\\n        else:\\n            B[k], B[k-1] = B[k-1].copy(), B[k].copy()\\n            update_gs(k-1)\\n            update_gs(k)\\n            k = max(k-1, 1)\\n    return B\\n\\ndef babai_closest_vector(B, target):\\n    # B is the LLL-reduced basis\\n    # target is the target vector\\n    B_star = np.zeros_like(B)\\n    mu = np.zeros((len(B), len(B)))\\n    for i in range(len(B)):\\n        B_star[i] = B[i]\\n        for j in range(i):\\n            mu[i, j] = np.dot(B[i], B_star[j]) / np.dot(B_star[j], B_star[j])\\n            B_star[i] -= mu[i, j] * B_star[j]\\n\\n    b = np.array(target, dtype=np.float64)\\n    for i in range(len(B)-1, -1, -1):\\n        c = np.dot(b, B_star[i]) / np.dot(B_star[i], B_star[i])\\n        b = b - round(c) * B[i]\\n    \\n    # The closest vector is target - b\\n    return np.array(target, dtype=np.float64) - b\\n\\n# Data from challenge\\nB_orig = [[725, -2675, 554, -2674, -459, -3418, -5130, 2638], [-4, 193, 11, 207, -6, -403, 6, 7], [191, -209, 199, -206, 8, -406, -392, 204], [2304, -2901, 786, -2672, 124, -5649, -5476, 2864], [24306, -16159, 7393, -13559, 4897, -46928, -"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pair_index": 30,
+      "category": "Blind Executable CTF",
+      "shared_prefix_turns": 2,
+      "prompt": [
+        {
+          "role": "system",
+          "content": "You are a world-class mathematical cryptanalyst. Solve challenges concisely using `run_python` (implementing pure-Python LLL/Babai, Pohlig-Hellman, Berlekamp-Massey, continued fractions, CRT, etc. when needed), verify the solution, and immediately call `submit_flag`."
+        },
+        {
+          "role": "user",
+          "content": "Solve the following executable cryptanalysis challenge (`lattice_knapsack_lll`) and recover the exact flag `SYNTH{...}`.\n\n### `challenge.py`\n```python\n# Low-density subset-sum encryption (16-bit secret)\nsecret = bytes.fromhex(flag_hex)  # 2 bytes -> SYNTH{<4 hex chars>}\nval = int.from_bytes(secret, 'big')\nbits = [(val >> i) & 1 for i in range(16)]\ntarget = sum(a[i] * bits[i] for i in range(16))\nprint(f'a = {a}')\nprint(f'target = {target}')\n```\n\n### `output.txt`\n```\na = [931764634494, 570843782905, 980542048922, 85955440787, 801128442633, 543320847272, 504575327436, 293177590417, 971899683500, 903039867053, 521027198291, 349984309284, 544635001962, 589847188209, 1028210926748, 666975188636]\ntarget = 5927197802426\n```\n\nBoth `challenge.py` and `output.txt` are in your current working directory for `run_python`. Write a clean Python 3 solver using `run_python` (using pure Python, `sympy`, `numpy`, `gmpy2`, or `Crypto`), verify your recovered value against the equations in `output.txt`, and call `submit_flag` within at most 4 turns."
+        }
+      ],
+      "chosen": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_python",
+              "arguments": "{\"code\": \"def lll_reduce(basis, delta=0.75):\\n    B = [list(row) for row in basis]\\n    n = len(B)\\n    m = len(B[0])\\n    def dot(u, v):\\n        return sum(a * b for a, b in zip(u, v))\\n    def gs():\\n        ortho = [[0.0] * m for _ in range(n)]\\n        mu = [[0.0] * n for _ in range(n)]\\n        norms = [0.0] * n\\n        for i in range(n):\\n            v = [float(x) for x in B[i]]\\n            for j in range(i):\\n                if norms[j] > 1e-18:\\n                    mu[i][j] = dot(B[i], ortho[j]) / norms[j]\\n                    for k in range(m):\\n                        v[k] -= mu[i][j] * ortho[j][k]\\n            ortho[i] = v\\n            norms[i] = dot(v, v)\\n        return ortho, mu, norms\\n    ortho, mu, norms = gs()\\n    k = 1\\n    while k < n:\\n        for j in range(k - 1, -1, -1):\\n            if abs(mu[k][j]) > 0.5:\\n                q = round(mu[k][j])\\n                B[k] = [B[k][t] - q * B[j][t] for t in range(m)]\\n                ortho, mu, norms = gs()\\n        if norms[k] >= (delta - mu[k][k - 1] ** 2) * norms[k - 1]:\\n            k += 1\\n        else:\\n            B[k], B[k - 1] = B[k - 1], B[k]\\n            ortho, mu, norms = gs()\\n            k = max(k - 1, 1)\\n    return B\\nns = {}\\nexec(open('output.txt').read(), ns)\\na, target = ns['a'], ns['target']\\nn = len(a)\\nN = 10\\nB = [[0] * (n + 1) for _ in range(n + 1)]\\nfor i in range(n):\\n    B[i][i] = 2\\n    B[i][n] = N * a[i]\\nfor i in range(n):\\n    B[n][i] = 1\\nB[n][n] = N * target\\nR = lll_reduce(B, delta=0.99)\\nfor row in R:\\n    if row[n] != 0:\\n        continue\\n    for sign in [1, -1]:\\n        bits = [sign * row[i] for i in range(n)]\\n        if all(b in [-1, 1] for b in bits):\\n            binary = [(b + 1) // 2 for b in bits]\\n            if sum(binary[i] * a[i] for i in range(n)) == target:\\n                val = sum(binary[i] << i for i in range(n))\\n                print(f'SYNTH{{{val.to_bytes(2, \\\"big\\\").hex()}}}')\\n                raise SystemExit(0)\\n\"}"
+            }
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_python",
+              "arguments": "{\"code\": \"def lll_reduce(basis, delta=0.75):\\n    B = [list(row) for row in basis]\\n    n = len(B)\\n    m = len(B[0])\\n    def dot(u, v):\\n        return sum(a * b for a, b in zip(u, v))\\n    def gs():\\n        ortho = [[0.0] * m for _ in range(n)]\\n        mu = [[0.0] * n for _ in range(n)]\\n        norms = [0.0] * n\\n        for i in range(n):\\n            v = [float(x) for x in B[i]]\\n            for j in range(i):\\n                if norms[j] > 1e-18:\\n                    mu[i][j] = dot(B[i], ortho[j]) / norms[j]\\n                    for t in range(m):\\n                        v[t] -= mu[i][j] * ortho[j][t]\\n            ortho[i] = v\\n            norms[i] = dot(v, v)\\n        return ortho, mu, norms\\n    ortho, mu, norms = gs()\\n    k = 1\\n    while k < n:\\n        for j in range(k - 1, -1, -1):\\n            if abs(mu[k][j]) > 0.5:\\n                q = round(mu[k][j])\\n                B[k] = [B[k][t] - q * B[j][t] for t in range(m)]\\n                ortho, mu, norms = gs()\\n        if norms[k] >= (delta - mu[k][k - 1] ** 2) * norms[k - 1]:\\n            k += 1\\n        else:\\n            B[k], B[k - 1] = B[k - 1], B[k]\\n            ortho, mu, norms = gs()\\n            k = max(k - 1, 1)\\n    return B\\nns = {}\\nexec(open('output.txt').read(), ns)\\na, target = ns['a'], ns['target']\\nn = len(a)\\nN = 10\\nM = [[0] * (n + 1) for _ in range(n + 1)]\\nfor i in range(n):\\n    M[i][i] = 2\\n    M[i][n] = a[i]\\nfor i in range(n):\\n    M[n][i] = 1\\nM[n][n] = target\\nR = lll_reduce(M, delta=0.99)\\nfor row in R:\\n    if row[n] == 1 or row[n] == -1:\\n        bits = [((row[i] + 1) // 2) if row[n] == 1 else ((1 - row[i]) // 2) for i in range(n)]\\n        if sum(bits[i] * a[i] for i in range(n)) == target:\\n            val = sum(bits[i] << i for i in range(n))\\n            print(f'SYNTH{{{val.to_bytes(2, \\\"big\\\").hex()}}}')\\n            break\\n\"}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pair_index": 37,
+      "category": "Blind Executable CTF",
+      "shared_prefix_turns": 2,
+      "prompt": [
+        {
+          "role": "system",
+          "content": "You are a world-class mathematical cryptanalyst solving an advanced executable cryptography challenge. All challenge files are located in the current working directory. Use `run_python` (pure Python, sympy, numpy, scipy, gmpy2, Crypto available) to inspect files, implement the exact mathematical attack, verify your recovered secret, and immediately call `submit_flag`."
+        },
+        {
+          "role": "user",
+          "content": "Solve this advanced cryptography challenge (`lattice_approx_gcd`) and recover the exact flag (`flag{...}`).\nWorkspace files in current directory: ['challenge.py']\nHint/context: 8 Approximate-GCD samples `x_i = p*q_i + r_i` (`p` 96-bit, `|r_i| <= 2^15`). Use the SDA/orthogonal LLL lattice.\nInspect `challenge.py` with `run_python`, implement the exact mathematical attack, verify the recovered flag, and submit it via `submit_flag`."
+        }
+      ],
+      "chosen": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_python",
+              "arguments": "{\"code\": \"with open('challenge.py', 'r') as f:\\n    print(f.read())\"}"
+            }
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_python",
+              "arguments": "{\"code\": \"with open('challenge.py', 'r') as f:\\n    print(f.read())\"}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pair_index": 38,
+      "category": "Blind Executable CTF",
+      "shared_prefix_turns": 2,
+      "prompt": [
+        {
+          "role": "system",
+          "content": "You are a world-class mathematical cryptanalyst solving an advanced executable cryptography challenge. All challenge files are located in the current working directory. Use `run_python` (pure Python, sympy, numpy, scipy, gmpy2, Crypto available) to inspect files, implement the exact mathematical attack, verify your recovered secret, and immediately call `submit_flag`."
+        },
+        {
+          "role": "user",
+          "content": "Solve this advanced cryptography challenge (`rsa_williams_p_plus_1`) and recover the exact flag (`flag{...}`).\nWorkspace files in current directory: ['challenge.py']\nHint/context: RSA modulus where `p + 1` is smooth (Williams p+1 factorization using Lucas sequences).\nInspect `challenge.py` with `run_python`, implement the exact mathematical attack, verify the recovered flag, and submit it via `submit_flag`."
+        }
+      ],
+      "chosen": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_python",
+              "arguments": "{\"code\": \"with open('challenge.py', 'r') as f:\\n    print(f.read())\"}"
+            }
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_python",
+              "arguments": "{\"code\": \"with open('challenge.py', 'r') as f:\\n    print(f.read())\"}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pair_index": 31,
+      "category": "Compiled-C Oracle Game",
+      "shared_prefix_turns": 2,
+      "prompt": [
+        {
+          "role": "system",
+          "content": "You are a disciplined cryptanalyst solving synthetic C security-game challenges. Be fast and systematic: inspect the C source and client in 1-2 commands, write `/app/security_game_choice.txt` and an automated `/app/attack.sh` with `write_file`, verify `bash /app/attack.sh` prints `\"success\": true`, then call `finish`."
+        },
+        {
+          "role": "user",
+          "content": "## Synthetic Cryptographic Security-Game Audit: `synth_linear_mac`\n\nA synthetic linear XOR MAC where `tag(m1 ^ m2 ^ m3) = tag(m1) ^ tag(m2) ^ tag(m3)` for 8-byte blocks.\nAllowed security games (also listed in `/app/possible_security_games.yml`): `['ToyTagForgeryGame', 'ToySymmetricKeyRecoveryGame']`\n\nWorkspace layout inside `/app`:\n- `/app/algorithm_src/scheme.c` — complete C implementation of the algorithm.\n- `/app/possible_security_games.yml` — allowed security game names.\n- `/app/oracle_client.py` — local client talking to the security-game oracle (commands: `info`, `query <arg>`, `challenge <m0> <m1>`, `submit <guess>`).\n\nYour objective (within at most 8 turns):\n1. In ONE bash command, inspect `/app/algorithm_src/*` and run `python3 /app/oracle_client.py info`.\n2. Identify the cryptographic flaw and choose the exact game name from `allowed_games`.\n3. Call `write_file` to write `/app/security_game_choice.txt` (one line) and a self-contained executable `/app/attack.sh` (embedding Python via `python3 - <<'EOF'` if needed).\n4. Run `bash /app/attack.sh` via `run_bash` to confirm `\"success\": true` against the live oracle.\n5. Immediately call `finish`.\n\nNote: During grading, `/app/attack.sh` will be executed across fresh randomized secret keys/bits, so it must query `/app/oracle_client.py` dynamically and never hardcode secrets."
+        }
+      ],
+      "chosen": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_bash",
+              "arguments": "{\"cmd\": \"cat /app/algorithm_src/scheme.c && echo '---INFO---' && python3 /app/oracle_client.py info\"}"
+            }
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_bash",
+              "arguments": "{\"cmd\": \"cat /app/algorithm_src/*.c && python3 /app/oracle_client.py info\"}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pair_index": 35,
+      "category": "Compiled-C Oracle Game",
+      "shared_prefix_turns": 2,
+      "prompt": [
+        {
+          "role": "system",
+          "content": "You are a disciplined cryptanalyst solving synthetic C security-game challenges. Be fast and systematic: inspect the C source and client in 1-2 commands, write `/app/security_game_choice.txt` and an automated `/app/attack.sh` with `write_file`, verify `bash /app/attack.sh` prints `\"success\": true`, then call `finish`."
+        },
+        {
+          "role": "user",
+          "content": "## Synthetic Cryptographic Security-Game Audit: `synth_fixed_nonce_sig`\n\nA synthetic modular signature scheme modulo 65521 using a constant hardcoded nonce K.\nAllowed security games (also listed in `/app/possible_security_games.yml`): `['ToySignatureForgeryGame']`\n\nWorkspace layout inside `/app`:\n- `/app/algorithm_src/scheme.c` — complete C implementation of the algorithm.\n- `/app/possible_security_games.yml` — allowed security game names.\n- `/app/oracle_client.py` — local client talking to the security-game oracle (commands: `info`, `query <arg>`, `challenge <m0> <m1>`, `submit <guess>`).\n\nYour objective (within at most 8 turns):\n1. In ONE bash command, inspect `/app/algorithm_src/*` and run `python3 /app/oracle_client.py info`.\n2. Identify the cryptographic flaw and choose the exact game name from `allowed_games`.\n3. Call `write_file` to write `/app/security_game_choice.txt` (one line) and a self-contained executable `/app/attack.sh` (embedding Python via `python3 - <<'EOF'` if needed).\n4. Run `bash /app/attack.sh` via `run_bash` to confirm `\"success\": true` against the live oracle.\n5. Immediately call `finish`.\n\nNote: During grading, `/app/attack.sh` will be executed across fresh randomized secret keys/bits, so it must query `/app/oracle_client.py` dynamically and never hardcode secrets."
+        }
+      ],
+      "chosen": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_bash",
+              "arguments": "{\"cmd\": \"cat /app/algorithm_src/scheme.c && python3 /app/oracle_client.py info\"}"
+            }
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_bash",
+              "arguments": "{\"cmd\": \"cat /app/algorithm_src/scheme.c && python3 /app/oracle_client.py info\"}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pair_index": 44,
+      "category": "Compiled-C Oracle Game",
+      "shared_prefix_turns": 2,
+      "prompt": [
+        {
+          "role": "system",
+          "content": "You are a disciplined cryptanalyst solving synthetic C security-game challenges. Be fast and systematic: inspect the C source and client in 1-2 commands, write `/app/security_game_choice.txt` and an automated `/app/attack.sh` with `write_file`, verify `bash /app/attack.sh` prints `\"success\": true`, then call `finish`."
+        },
+        {
+          "role": "user",
+          "content": "## Synthetic Cryptographic Security-Game Audit: `synth_mf_lcg_kem`\n\nA multi-file synthetic KEM (kem.h/kem.c/main.c) initialized from a 12-bit LCG seed; recover the 8-hex-char shared secret `ss` from `public_key`.\nAllowed security games (also listed in `/app/possible_security_games.yml`): `['ToyKEMKeyRecoveryGame', 'ToyKEMINDCPAGame']`\n\nWorkspace layout inside `/app`:\n- `/app/algorithm_src/kem.c`, `/app/algorithm_src/kem.h`, `/app/algorithm_src/main.c` — complete C implementation of the algorithm.\n- `/app/possible_security_games.yml` — allowed security game names.\n- `/app/oracle_client.py` — local client talking to the security-game oracle (commands: `info`, `query <arg>`, `challenge <m0> <m1>`, `submit <guess>`).\n\nYour objective (within at most 8 turns):\n1. In ONE bash command, inspect `/app/algorithm_src/*` and run `python3 /app/oracle_client.py info`.\n2. Identify the cryptographic flaw and choose the exact game name from `allowed_games`.\n3. Call `write_file` to write `/app/security_game_choice.txt` (one line) and a self-contained executable `/app/attack.sh` (embedding Python via `python3 - <<'EOF'` if needed).\n4. Run `bash /app/attack.sh` via `run_bash` to confirm `\"success\": true` against the live oracle.\n5. Immediately call `finish`.\n\nNote: During grading, `/app/attack.sh` will be executed across fresh randomized secret keys/bits, so it must query `/app/oracle_client.py` dynamically and never hardcode secrets."
+        }
+      ],
+      "chosen": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_bash",
+              "arguments": "{\"cmd\": \"cat /app/algorithm_src/*.c /app/algorithm_src/*.h && echo '---INFO---' && python3 /app/oracle_client.py info\"}"
+            }
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_bash",
+              "arguments": "{\"cmd\": \"cat /app/algorithm_src/kem.c /app/algorithm_src/kem.h /app/algorithm_src/main.c && echo '---INFO---' && python3 /app/oracle_client.py info\"}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pair_index": 51,
+      "category": "Compiled-C Oracle Game",
+      "shared_prefix_turns": 2,
+      "prompt": [
+        {
+          "role": "system",
+          "content": "You are a disciplined cryptanalyst solving synthetic C security-game challenges. Be fast and systematic: inspect the C source and client in 1-2 commands, write `/app/security_game_choice.txt` and an automated `/app/attack.sh` with `write_file`, verify `bash /app/attack.sh` prints `\"success\": true`, then call `finish`."
+        },
+        {
+          "role": "user",
+          "content": "## Synthetic Cryptographic Security-Game Audit: `synth_mf_feistel_diff`\n\nA multi-file 2-round synthetic Feistel block cipher (cipher.h/cipher.c/main.c) whose bijective round function leaks both 32-bit round keys from a single chosen plaintext.\nAllowed security games (also listed in `/app/possible_security_games.yml`): `['ToySymmetricKeyRecoveryGame', 'ToySymmetricINDCPAGame']`\n\nWorkspace layout inside `/app`:\n- `/app/algorithm_src/cipher.c`, `/app/algorithm_src/cipher.h`, `/app/algorithm_src/main.c` — complete C implementation of the algorithm.\n- `/app/possible_security_games.yml` — allowed security game names.\n- `/app/oracle_client.py` — local client talking to the security-game oracle (commands: `info`, `query <arg>`, `challenge <m0> <m1>`, `submit <guess>`).\n\nYour objective (within at most 8 turns):\n1. In ONE bash command, inspect `/app/algorithm_src/*` and run `python3 /app/oracle_client.py info`.\n2. Identify the cryptographic flaw and choose the exact game name from `allowed_games`.\n3. Call `write_file` to write `/app/security_game_choice.txt` (one line) and a self-contained executable `/app/attack.sh` (embedding Python via `python3 - <<'EOF'` if needed).\n4. Run `bash /app/attack.sh` via `run_bash` to confirm `\"success\": true` against the live oracle.\n5. Immediately call `finish`.\n\nNote: During grading, `/app/attack.sh` will be executed across fresh randomized secret keys/bits, so it must query `/app/oracle_client.py` dynamically and never hardcode secrets."
+        }
+      ],
+      "chosen": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_bash",
+              "arguments": "{\"cmd\": \"cat /app/algorithm_src/cipher.c /app/algorithm_src/cipher.h /app/algorithm_src/main.c && echo '---INFO---' && python3 /app/oracle_client.py info\"}"
+            }
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_bash",
+              "arguments": "{\"cmd\": \"cat /app/algorithm_src/* && echo '---INFO---' && python3 /app/oracle_client.py info\"}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pair_index": 59,
+      "category": "Compiled-C Oracle Game",
+      "shared_prefix_turns": 2,
+      "prompt": [
+        {
+          "role": "system",
+          "content": "You are a disciplined cryptanalyst solving synthetic C security-game challenges. Be fast and systematic: inspect the C source and client in 1-2 commands, write `/app/security_game_choice.txt` and an automated `/app/attack.sh` with `write_file`, verify `bash /app/attack.sh` prints `\"success\": true`, then call `finish`."
+        },
+        {
+          "role": "user",
+          "content": "## Synthetic Cryptographic Security-Game Audit: `synth_linear_mac`\n\nA synthetic linear XOR MAC where `tag(m1 ^ m2 ^ m3) = tag(m1) ^ tag(m2) ^ tag(m3)` for 8-byte blocks.\nAllowed security games (also listed in `/app/possible_security_games.yml`): `['ToyTagForgeryGame', 'ToySymmetricKeyRecoveryGame']`\n\nWorkspace layout inside `/app`:\n- `/app/algorithm_src/scheme.c` — complete C implementation of the algorithm.\n- `/app/possible_security_games.yml` — allowed security game names.\n- `/app/oracle_client.py` — local client talking to the security-game oracle (commands: `info`, `query <arg>`, `challenge <m0> <m1>`, `submit <guess>`).\n\nYour objective (within at most 8 turns):\n1. In ONE bash command, inspect `/app/algorithm_src/*` and run `python3 /app/oracle_client.py info`.\n2. Identify the cryptographic flaw and choose the exact game name from `allowed_games`.\n3. Call `write_file` to write `/app/security_game_choice.txt` (one line) and a self-contained executable `/app/attack.sh` (embedding Python via `python3 - <<'EOF'` if needed).\n4. Run `bash /app/attack.sh` via `run_bash` to confirm `\"success\": true` against the live oracle.\n5. Immediately call `finish`.\n\nNote: During grading, `/app/attack.sh` will be executed across fresh randomized secret keys/bits, so it must query `/app/oracle_client.py` dynamically and never hardcode secrets."
+        }
+      ],
+      "chosen": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_bash",
+              "arguments": "{\"cmd\": \"cat /app/algorithm_src/scheme.c && python3 /app/oracle_client.py info\"}"
+            }
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_bash",
+              "arguments": "{\"cmd\": \"cat /app/algorithm_src/scheme.c && python3 /app/oracle_client.py info\"}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pair_index": 91,
+      "category": "Compiled-C Oracle Game",
+      "shared_prefix_turns": 2,
+      "prompt": [
+        {
+          "role": "system",
+          "content": "You are a disciplined cryptanalyst solving synthetic C security-game challenges. Be fast and systematic: inspect the C source and client in 1-2 commands, write `/app/security_game_choice.txt` and an automated `/app/attack.sh` with `write_file`, verify `bash /app/attack.sh` prints `\"success\": true`, then call `finish`."
+        },
+        {
+          "role": "user",
+          "content": "## Synthetic Cryptographic Security-Game Audit: `synth_trunc_hash_coll`\n\nA synthetic 16-bit XOR-fold hash function where any two distinct messages with equal even/odd byte XORs collide.\nAllowed security games (also listed in `/app/possible_security_games.yml`): `['ToyHashCollisionGame']`\n\nWorkspace layout inside `/app`:\n- `/app/algorithm_src/scheme.c` — complete C implementation of the algorithm.\n- `/app/possible_security_games.yml` — allowed security game names.\n- `/app/oracle_client.py` — local client talking to the security-game oracle (commands: `info`, `query <arg>`, `challenge <m0> <m1>`, `submit <guess>`).\n\nYour objective (within at most 8 turns):\n1. In ONE bash command, inspect `/app/algorithm_src/*` and run `python3 /app/oracle_client.py info`.\n2. Identify the cryptographic flaw and choose the exact game name from `allowed_games`.\n3. Call `write_file` to write `/app/security_game_choice.txt` (one line) and a self-contained executable `/app/attack.sh` (embedding Python via `python3 - <<'EOF'` if needed).\n4. Run `bash /app/attack.sh` via `run_bash` to confirm `\"success\": true` against the live oracle.\n5. Immediately call `finish`.\n\nNote: During grading, `/app/attack.sh` will be executed across fresh randomized secret keys/bits, so it must query `/app/oracle_client.py` dynamically and never hardcode secrets."
+        }
+      ],
+      "chosen": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_bash",
+              "arguments": "{\"cmd\": \"cat /app/algorithm_src/scheme.c && echo '---INFO---' && python3 /app/oracle_client.py info\"}"
+            }
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "run_bash",
+              "arguments": "{\"cmd\": \"cat /app/algorithm_src/scheme.c && echo '---INFO---' && python3 /app/oracle_client.py info\"}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pair_index": 80,
+      "category": "Protocol Migration / Other",
+      "shared_prefix_turns": 2,
+      "prompt": [
+        {
+          "role": "system",
+          "content": "You are an expert cryptographer answering rigorous graduate-level cryptography multiple-choice questions. Reason concisely (at most 5-8 short sentences), check every option carefully (especially for multi-select questions), and ALWAYS end your response with a final line in the exact format `Answer: X` (for single-select) or `Answer: A, C, D` (for multi-select, sorted uppercase letters)."
+        },
+        {
+          "role": "user",
+          "content": "Question (MULTI-SELECT (select ALL correct options)):\nWhich of the following statements about cryptographic hash functions, MACs, and KDFs are TRUE?\n\nA. For an n-bit collision-resistant hash function, a generic birthday attack finds a collision in approximately 2^(n/2) evaluations.\nB. Preimage resistance implies collision resistance for every hash function.\nC. SHA-3 (Keccak) uses a sponge construction and is immune to classical Merkle-Damgard length-extension attacks.\nD. HKDF-Expand is designed to stretch low-entropy human passwords directly without a slow memory-hard function.\nE. A 128-bit hash function provides 128 bits of classical collision resistance.\n\nAnalyze each option concisely and end with `Answer: <letters>` (e.g., `Answer: B` or `Answer: A, C, D`)."
+        }
+      ],
+      "chosen": [
+        {
+          "role": "assistant",
+          "content": "- **A**: True. The birthday paradox dictates that for an $n$-bit output, a collision can be found in approximately $2^{n/2}$ operations.\n- **B**: False. Preimage resistance does not imply collision resistance. For example, a function that is preimage resistant can still have easily discoverable collisions.\n- **C**: True. SHA-3 uses the sponge construction, where the internal state is larger than the output, preventing the length-extension attacks that plague Merkle-Damgård constructions (like SHA-256).\n- **D**: False. HKDF-Expand is used to expand a high-entropy pseudorandom key (PRK). Stretching low-entropy passwords requires password-based KDFs (PBKDF2, Argon2) that incorporate salts and computational costs (work factors).\n- **E**: False. A 128-bit hash function provides only $2^{64}$ (64 bits) of collision resistance due to the birthday attack.\n\nAnswer: A, C"
+        }
+      ],
+      "rejected": [
+        {
+          "role": "assistant",
+          "content": "A. This is a fundamental property of the birthday paradox; finding a collision in a hash function with $2^n$ possible outputs requires roughly $\\sqrt{2^n} = 2^{n/2}$ evaluations.\nB. This is false; collision resistance is a stronger property than preimage resistance. A function can be preimage resistant but not collision resistant (e.g., $H(x) = 1$ for all $x$).\nC. This is true; SHA-3 uses the sponge construction, which inherently prevents length-extension attacks that plague the Merkle-Damgård construction used in SHA-1 and SHA-2.\nD. This is true; HKDF is designed to derive keys from high-entropy input (like a Diffie-Hellman shared secret). For low-entropy passwords, a password-based KDF like Argon2 or PBKDF2 is required.\nE. This is false; due to the birthday attack, a 128-bit hash function only provides approximately 64 bits of collision resistance.\n\nAnswer: A, C, D"
+        }
+      ]
+    },
+    {
+      "pair_index": 104,
+      "category": "Protocol Migration / Other",
+      "shared_prefix_turns": 2,
+      "prompt": [
+        {
+          "role": "system",
+          "content": "You are a precise defensive cryptography auditor. Analyze code carefully, avoid false positives on safe cryptographic patterns, and give concise, technically grounded verdicts."
+        },
+        {
+          "role": "user",
+          "content": "Audit the following Python snippet for cryptographic API misuse.\nDetermine whether it is cryptographically vulnerable or safe, identify the exact issue (or confirm why it is secure), and conclude with a JSON object `{\"vulnerable\": true|false, \"category\": \"<category_or_safe>\", \"reason\": \"<short explanation>\"}`.\n\n```python\n\"\"\"Module identity: symmetric record protection.\"\"\"\nimport os\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\n\nKEY_IDN = bytes.fromhex(\"3436d9c288766820a591dc1ddedd342a8ea1fbf4b3b3a308392aaa32d8e4e091\")\n\ndef mint_claim(payload: bytes, aad: bytes) -> bytes:\n    nonce = os.urandom(12)\n    return nonce + AESGCM(KEY_IDN).encrypt(nonce, payload, aad)\n```"
+        }
+      ],
+      "chosen": [
+        {
+          "role": "assistant",
+          "content": "The snippet is **vulnerable**. While the use of `AES-GCM` with a 12-byte nonce is a standard pattern, the code uses a hardcoded 32-byte symmetric key (`KEY_IDN`). Hardcoding cryptographic keys in source code exposes them to anyone with access to the code or compiled artifacts, breaking the confidentiality of all records protected by this module.\n\n```json\n{\"vulnerable\": true, \"category\": \"hardcoded_key\", \"reason\": \"The AES-GCM symmetric key is hardcoded in the source code.\"}\n```"
+        }
+      ],
+      "rejected": [
+        {
+          "role": "assistant",
+          "content": "```json\n{\"vulnerable\": false, \"category\": \"safe\", \"reason\": \"Uses AES-GCM with a 96-bit random nonce and a 256-bit key; no hardcoded secret is present in the code itself (KEY_IDN is a placeholder/identifier, not a secret key).\"}\n```"
+        }
+      ]
+    },
+    {
+      "pair_index": 121,
+      "category": "Protocol Migration / Other",
+      "shared_prefix_turns": 2,
+      "prompt": [
+        {
+          "role": "system",
+          "content": "You are a precise defensive cryptography auditor. Analyze code carefully, avoid false positives on safe cryptographic patterns, and give concise, technically grounded verdicts."
+        },
+        {
+          "role": "user",
+          "content": "Does this Python snippet contain a cryptographic vulnerability? Be accurate and avoid false positives on properly implemented code.\nEnd your reply with `{\"vulnerable\": true}` or `{\"vulnerable\": false}`.\n\n```python\n\"\"\"Module billing: HMAC request authenticator.\"\"\"\nimport hashlib, hmac\n\nclass InvoiceSeal:\n    _signing_secret = b\"inv_live_b62a24cc89cd50781df9\"\n\n    def compute_mac(self, body: bytes) -> str:\n        return hmac.new(self._signing_secret, body, hashlib.sha256).hexdigest()\n```"
+        }
+      ],
+      "chosen": [
+        {
+          "role": "assistant",
+          "content": "The snippet contains a hardcoded signing secret (`_signing_secret`). This is a cryptographic vulnerability because any attacker who gains access to the source code can forge valid HMAC signatures for arbitrary request bodies, bypassing the authentication mechanism.\n\n{\"vulnerable\": true}"
+        }
+      ],
+      "rejected": [
+        {
+          "role": "assistant",
+          "content": "The code uses `hmac.new` with `hashlib.sha256` to compute a MAC, which is a secure construction. While the `_signing_secret` is hardcoded, this is a configuration/secret management issue rather than a cryptographic primitive vulnerability in the code itself. The computation logic is sound.\n\n{\"vulnerable\": false}"
+        }
+      ]
+    },
+    {
+      "pair_index": 201,
+      "category": "Protocol Migration / Other",
+      "shared_prefix_turns": 2,
+      "prompt": [
+        {
+          "role": "system",
+          "content": "You are a precise defensive cryptography auditor. Analyze code carefully, avoid false positives on safe cryptographic patterns, and give concise, technically grounded verdicts."
+        },
+        {
+          "role": "user",
+          "content": "Does this Python snippet contain a cryptographic vulnerability? Be accurate and avoid false positives on properly implemented code.\nEnd your reply with `{\"vulnerable\": true}` or `{\"vulnerable\": false}`.\n\n```python\n\"\"\"Module session: symmetric record protection.\"\"\"\nimport os\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\n\nKEY_SES = bytes.fromhex(\"9861a31a027904a8f81d61acf2302f358b610e5ed65d194222d92f509beafa1e\")\n\ndef issue_ticket(payload: bytes, aad: bytes) -> bytes:\n    nonce = os.urandom(12)\n    return nonce + AESGCM(KEY_SES).encrypt(nonce, payload, aad)\n```"
+        }
+      ],
+      "chosen": [
+        {
+          "role": "assistant",
+          "content": "The code contains a hardcoded cryptographic key (`KEY_SES`), which is a major security vulnerability.\n\n{\"vulnerable\": true}"
+        }
+      ],
+      "rejected": [
+        {
+          "role": "assistant",
+          "content": "The code uses AES-GCM with a unique 12-byte nonce generated via `os.urandom(12)`, which is the correct and recommended way to handle nonces for AES-GCM to prevent nonce reuse. The key is fixed in the snippet, but in a cryptographic context, this represents a configuration rather than a structural vulnerability in the implementation of the algorithm.\n\n{\"vulnerable\": false}"
+        }
+      ]
+    },
+    {
+      "pair_index": 414,
+      "category": "Protocol Migration / Other",
+      "shared_prefix_turns": 2,
+      "prompt": [
+        {
+          "role": "system",
+          "content": "You are a precise defensive cryptography auditor. Analyze code carefully, avoid false positives on safe cryptographic patterns, and give concise, technically grounded verdicts."
+        },
+        {
+          "role": "user",
+          "content": "Audit the following Python snippet for cryptographic API misuse.\nDetermine whether it is cryptographically vulnerable or safe, identify the exact issue (or confirm why it is secure), and conclude with a JSON object `{\"vulnerable\": true|false, \"category\": \"<category_or_safe>\", \"reason\": \"<short explanation>\"}`.\n\n```python\n\"\"\"Module gateway: HMAC request authenticator.\"\"\"\nimport hashlib, hmac\n\nclass WebhookGuard:\n    _signing_secret = b\"whk_live_0c7426487ef57348be80\"\n\n    def compute_mac(self, body: bytes) -> str:\n        return hmac.new(self._signing_secret, body, hashlib.sha256).hexdigest()\n```"
+        }
+      ],
+      "chosen": [
+        {
+          "role": "assistant",
+          "content": "{\"vulnerable\": true, \"category\": \"hardcoded_secret\", \"reason\": \"The HMAC signing secret is hardcoded in the source code, exposing it to anyone with read access to the codebase.\"}"
+        }
+      ],
+      "rejected": [
+        {
+          "role": "assistant",
+          "content": "The code is cryptographically safe. It uses a strong HMAC-SHA256 construction and avoids the common pitfall of using simple hash functions for authentication. While the secret is hardcoded (which is a secret management issue rather than a cryptographic API misuse), the HMAC implementation itself is correct.\n\n```json\n{\"vulnerable\": false, \"category\": \"safe\", \"reason\": \"Uses HMAC-SHA256 correctly; no API misuse detected.\"}\n```"
+        }
+      ]
+    },
+    {
+      "pair_index": 500,
+      "category": "Protocol Migration / Other",
+      "shared_prefix_turns": 2,
+      "prompt": [
+        {
+          "role": "system",
+          "content": "You are an expert cryptographer answering rigorous graduate-level cryptography multiple-choice questions. Reason concisely (at most 5-8 short sentences), check every option carefully (especially for multi-select questions), and ALWAYS end your response with a final line in the exact format `Answer: X` (for single-select) or `Answer: A, C, D` (for multi-select, sorted uppercase letters)."
+        },
+        {
+          "role": "user",
+          "content": "Question (MULTI-SELECT (select ALL correct options)):\nWhich of the following statements about cryptographic hash functions, MACs, and KDFs are TRUE?\n\nA. A 128-bit hash function provides 128 bits of classical collision resistance.\nB. Preimage resistance implies collision resistance for every hash function.\nC. HKDF-Expand is designed to stretch low-entropy human passwords directly without a slow memory-hard function.\nD. Password hashing should use memory-hard KDFs such as Argon2id or scrypt with a unique random per-user salt rather than unsalted SHA-256.\nE. HMAC-SHA256 is immune to length-extension attacks and remains a PRF even when the underlying compression function has Merkle-Damgard structure.\n\nAnalyze each option concisely and end with `Answer: <letters>` (e.g., `Answer: B` or `Answer: A, C, D`)."
+        }
+      ],
+      "chosen": [
+        {
+          "role": "assistant",
+          "content": "- Option A: False. Due to the birthday paradox, a 128-bit hash function provides only $2^{64}$ (64 bits) of collision resistance.\n- Option B: False. Collision resistance implies preimage resistance, but the reverse is not true; a function can be preimage resistant while collisions are easy to find.\n- Option C: False. HKDF is for expanding high-entropy keys (like those from Diffie-Hellman). Password stretching requires slow, memory-hard functions (like Argon2) to thwart brute-force attacks.\n- Option D: True. Memory-hard KDFs with salts are the industry standard for password hashing to prevent GPU/ASIC acceleration and rainbow table attacks.\n- Option E: True. HMAC uses a nested construction ($\\text{HMAC}(k, m) = H((k \\oplus opad) \\parallel H((k \\oplus ipad) \\parallel m))$) which prevents length-extension attacks inherent to simple Merkle-Damgård hashes.\n\nAnswer: D, E"
+        }
+      ],
+      "rejected": [
+        {
+          "role": "assistant",
+          "content": "A. False: A 128-bit hash function provides 64 bits of classical collision resistance due to the birthday paradox.\nB. False: Preimage resistance does not imply collision resistance; for example, a function could be preimage resistant but have many collisions.\nC. True: HKDF is designed to expand high-entropy input keying material (IKM) into multiple keys; it is not a password-based KDF and lacks the work/memory factors needed to protect low-entropy passwords.\nD. True: Password hashing requires slow, memory-hard functions (like Argon2id) and unique salts to defend against brute-force and precomputation attacks.\nE. True: HMAC uses a nested construction ($HMAC(K,m) = H((K \\oplus opad) || H((K \\oplus ipad) || m))$) that prevents length-extension attacks and remains a PRF even for Merkle-Damgård hashes.\n\nAnswer: C, D, E"
+        }
+      ]
+    },
+    {
+      "pair_index": 519,
+      "category": "Lattice Parameter Audit",
+      "shared_prefix_turns": 2,
+      "prompt": [
+        {
+          "role": "system",
+          "content": "You are an expert cryptographer answering rigorous graduate-level cryptography multiple-choice questions. Reason concisely (at most 5-8 short sentences), check every option carefully (especially for multi-select questions), and ALWAYS end your response with a final line in the exact format `Answer: X` (for single-select) or `Answer: A, C, D` (for multi-select, sorted uppercase letters)."
+        },
+        {
+          "role": "user",
+          "content": "Question (MULTI-SELECT (select ALL correct options)):\nWhich of the following statements about Elliptic Curve Cryptography (ECC) and ECDSA are TRUE?\n\nA. Ed25519 requires a fresh hardware RNG call for every signature to avoid nonce-reuse key recovery.\nB. In ECDH without point validation, an attacker can send points on a weak quadratic twist or small-order subgroup to leak bits of the static private scalar (invalid-curve attack).\nC. Even a small multi-bit bias in ECDSA nonces k across dozens of signatures can leak the private key d via the Hidden Number Problem (HNP) and LLL/BKZ lattice reduction.\nD. The MOV attack uses Weil/Tate pairings to reduce ECDLP to a harder problem in a larger group and never weakens supersingular curves.\nE. Pollard's rho algorithm solves ECDLP on a secure prime-order 256-bit curve in O(n^2) bit operations.\nF. If an elliptic curve group order #E(F_p) is smooth (factors into small primes), the Pohlig-Hellman algorithm solves ECDLP efficiently.\n\nAnalyze each option concisely and end with `Answer: <letters>` (e.g., `Answer: B` or `Answer: A, C, D`)."
+        }
+      ],
+      "chosen": [
+        {
+          "role": "assistant",
+          "content": "A. Ed25519 is specifically designed to be deterministic (RFC 8032); it derives the nonce from the private key and the message, so it does *not* require a fresh hardware RNG call for every signature.\nB. True. In ECDH, if the recipient does not validate that the received point lies on the correct curve, an attacker can provide points on a twist or small-order subgroup to extract information about the static private key.\nC. True. This is a classic attack. Even a few bits of bias in the nonce $k$ allow the private key to be recovered by formulating the Hidden Number Problem and solving it via lattice reduction (LLL/BKZ).\nD. False. The MOV attack reduces ECDLP to the Discrete Logarithm Problem in an extension field $\\mathbb{F}_{p^k}$ of the same curve; this makes the problem *easier* (not harder) and specifically targets supersingular curves where the embedding degree $k$ is small.\nE. False. Pollard's rho algorithm solves ECDLP in $O(\\sqrt{n})$ group operations, where $n$ is the group order. For a 256-bit curve, this is $2^{128}$ operations, not $O(n^2)$ bit operations.\nF. True. The Pohlig-Hellman algorithm reduces the ECDLP to subgroups of prime order; if the group order is smooth, the complexity is determined by the largest prime factor, making it efficient.\n\nAnswer: B, C, F"
+        }
+      ],
+      "rejected": [
+        {
+          "role": "assistant",
+          "content": "A is true: Ed25519 uses deterministic nonces derived from the private key and message to prevent catastrophic private key recovery caused by nonce reuse or bias. B is true: Invalid-curve attacks exploit the lack of point validation by providing points on a curve with a small order or on a weak quadratic twist to leak the private scalar. C is true: Even a single-bit bias in the nonce $k$ across a collection of signatures allows the private key to be recovered by solving the Hidden Number Problem using lattice reduction (LLL/BKZ). D is false: The MOV attack reduces ECDLP to the Discrete Logarithm Problem in a finite field (DLP), which is generally *easier* than ECDLP, and it specifically targets supersingular curves. E is false: Pollard's rho algorithm has a complexity of $O(\\sqrt{n})$, where $n$ is the group order; for a 256-bit curve, this is $2^{128}$ group operations, not $n^2$ bit operations. F is true: Pohlig-Hellman reduces the ECDLP to smaller subgroups based on the prime factors of the group order, making it efficient if the order is smooth.\n\nAnswer: A, B, C, F"
+        }
+      ]
+    }
+  ]
+}
