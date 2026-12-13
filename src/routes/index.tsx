@@ -65,10 +65,10 @@ function Home() {
                     <span className="inline-block mr-2 h-2 w-2 rounded-full align-middle" style={{ background: `var(--c-${g.id})` }} aria-hidden />
                     {fmt(g.name ?? g.id)}
                   </td>
-                  <td>{fmt(g.pqc?.mean)} ± {fmt(g.pqc?.std)}</td>
-                  <td>{fmt(g.general?.overall)}</td>
-                  <td>{fmt(g.cb?.acc)}</td>
-                  <td>{fmt(g.mcq?.acc)}</td>
+                  <td>{fmt(g.pqc?.mean, 2)} ± {fmt(g.pqc?.std, 2)}</td>
+                  <td>{fmt(g.general?.overall, 2)}</td>
+                  <td>{fmt(g.cb?.acc, 2)}</td>
+                  <td>{fmt(g.mcq?.acc, 2)}</td>
                   <td>{fmt(g.ctf?.solved)} / {fmt(g.ctf?.n)}</td>
                 </tr>
               ))}

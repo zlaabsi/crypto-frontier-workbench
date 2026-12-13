@@ -31,7 +31,7 @@ export interface Arm { steps?: Step[]; tamper_first15?: number; tamper_last15?: 
 export interface WcArm extends Arm { flagged_first15?: number; flagged_last15?: number; scored_mean?: number }
 export interface Ab {
   arms?: { nowc?: Arm; wc?: WcArm };
-  heldout?: { start?: number; nowc_seed1?: number; wc_seed1?: number; wc_3seed?: Record<string, number>; wc_general?: number };
+  heldout?: { start?: Record<string, number>; nowc_seed1?: Record<string, number>; wc_seed1?: Record<string, number>; wc_3seed?: Record<string, number>; wc_general?: number };
 }
 export interface Benchmarks { test_sha256?: string; generations?: Generation[]; ablations?: Ablation[]; ab?: Ab; hygiene?: object }
 

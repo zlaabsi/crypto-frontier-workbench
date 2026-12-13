@@ -26,3 +26,19 @@ export function fmt(v: unknown, digits?: number): string {
   if (typeof v === "string" && v.length > 0) return v;
   return DASH;
 }
+
+/** Display name of a model, from benchmarks.generations; falls back to the raw key. */
+export function nameOf(id: string): string {
+  return (benchmarks.generations ?? []).find((g) => g.id === id)?.name ?? id;
+}
+/** CSS colour of a model series. Unknown keys use the Base colour. */
+export function seriesColor(id: string): string {
+  return (MODEL_ORDER as readonly string[]).includes(id) ? `var(--c-${id})` : "var(--c-base)";
+}
+/** Keys of a record, canonical models first (Base, V1..V4), then any others. */
+export function orderedKeys(obj: object | undefined | null): string[] {
+  if (!obj) return [];
+  const keys = Object.keys(obj);
+  const known = MODEL_ORDER.filter((m) => keys.includes(m));
+  return [...known, ...keys.filter((k) => !(MODEL_ORDER as readonly string[]).includes(k))];
+}

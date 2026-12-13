@@ -1,6 +1,7 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+@import "katex/dist/katex.min.css";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
@@ -114,12 +115,14 @@
   .figure-stage { background: var(--ol-surface); border: 1px solid var(--ol-rule); border-radius: 8px; }
   .side-panel { background: var(--ol-panel); font-size: 14px; line-height: 1.5; border-left: 1px solid var(--ol-rule); }
   .seg {
-    display: inline-flex; flex-wrap: wrap; gap: 1px; background: var(--ol-rule);
+    display: inline-flex; flex-wrap: wrap; gap: 1px; background: var(--ol-surface);
     border: 1px solid var(--ol-rule); border-radius: 6px; overflow: hidden;
+    width: fit-content; max-width: 100%; align-self: flex-start;
   }
   .seg > button {
     font-size: 13px; padding: 6px 11px; background: var(--ol-surface); color: var(--ol-ink2);
     border: 0; cursor: pointer; line-height: 1.3;
+    box-shadow: 1px 0 0 var(--ol-rule), 0 1px 0 var(--ol-rule);
   }
   .seg > button[aria-pressed="true"] { background: var(--ol-ink); color: var(--ol-surface); }
   .btn {
@@ -156,5 +159,22 @@
   .chart-grid line { stroke: var(--ol-grid); }
   .chart-line { fill: none; stroke-width: 2px; stroke-linejoin: round; stroke-linecap: round; }
   .chart-dot { stroke: var(--ol-surface); stroke-width: 2px; }
+  .col-rule { border-top: 2px solid var(--series, var(--ol-ink)); padding-top: 8px; min-width: 0; }
+  .list-scroll { max-height: 520px; overflow: auto; border: 1px solid var(--ol-rule); border-radius: 6px; background: var(--ol-surface); }
+  .list-item {
+    display: block; width: 100%; text-align: left; padding: 8px 10px; font-size: 13px; line-height: 1.45;
+    background: transparent; border: 0; border-bottom: 1px solid var(--ol-rule); color: var(--ol-ink2); cursor: pointer;
+  }
+  .list-item:hover { background: var(--ol-panel); }
+  .list-item[aria-current="true"] { background: var(--ol-panel); color: var(--ol-ink); box-shadow: inset 2px 0 0 var(--ol-ink); }
+  .meta { font-size: 13px; color: var(--ol-muted); }
+  .field {
+    width: 100%; font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid var(--ol-rule);
+    border-radius: 6px; background: var(--ol-surface); color: var(--ol-ink);
+  }
+  .ph { color: var(--ol-muted); }
+  .data-table tr[aria-selected="true"] td { background: var(--ol-panel); }
+  .data-table th button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+  details > summary { cursor: pointer; }
   .chart-ref { stroke: var(--ol-muted); stroke-width: 1px; stroke-dasharray: 4 4; }
 }
