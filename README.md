@@ -6,7 +6,7 @@ Live at **https://crypto-frontier-workbench.lovable.app**
 
 Team lead: [@zlaabsi](https://github.com/zlaabsi)
 
-[![The home page: context, and the score of each checkpoint on the five suites](docs/home.png)](https://crypto-frontier-workbench.lovable.app)
+<a href="https://crypto-frontier-workbench.lovable.app"><img src="docs/figure-1.png" alt="Figure 1 of the home page: the score of Base and of the four checkpoints on the five suites" width="640"></a>
 
 Crypto-Frontier is a post-trained version of `google/gemma-4-26B-A4B-it` for defensive and post-quantum cryptography, made with [White Circle Halo](https://github.com/whitecircle/halo) 1.3.0 for the White Circle Halo competition (track `ft-gemma`). The model, its datasets and the writeup are released separately:
 
