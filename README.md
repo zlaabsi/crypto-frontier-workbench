@@ -6,6 +6,8 @@ Live at **https://crypto-frontier-workbench.lovable.app**
 
 Team lead: [@zlaabsi](https://github.com/zlaabsi)
 
+[![The home page: context, and the score of each checkpoint on the five suites](docs/home.png)](https://crypto-frontier-workbench.lovable.app)
+
 Crypto-Frontier is a post-trained version of `google/gemma-4-26B-A4B-it` for defensive and post-quantum cryptography, made with [White Circle Halo](https://github.com/whitecircle/halo) 1.3.0 for the White Circle Halo competition (track `ft-gemma`). The model, its datasets and the writeup are released separately:
 
 - Model: [zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier](https://huggingface.co/zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier)
@@ -23,6 +25,24 @@ This app is the project's entry in the "Best use of Lovable" track. Nothing was 
 | `/builder` Config Builder | The 28 evaluated checkpoints placed by how much of the expert update they carry, the two reward-hacking runs with and without White Circle, and the recorded Halo command of every training stage, with a slider for the mixing weight of the weight soups. |
 
 The home page gives the context, three figures and the table of the five checkpoints.
+
+### Trace Arena
+
+Base, V3 and V4 on the same CryptoBench snippet, each with its verdict and its explanation. V1 and V2 kept a verdict only.
+
+[![Trace Arena, CryptoBench suite](docs/arena.png)](https://crypto-frontier-workbench.lovable.app/arena)
+
+### DPO Explorer
+
+One preference pair: the shared prefix, then the chosen answer beside the rejected one.
+
+[![DPO Explorer, one pair of the ML-KEM category](docs/dpo.png)](https://crypto-frontier-workbench.lovable.app/dpo)
+
+### Config Builder
+
+The ablation explorer: each point is an evaluated checkpoint, the ringed ones are the checkpoints kept at the end of a generation, the dashed line is Base.
+
+[![Config Builder, ablation explorer](docs/builder.png)](https://crypto-frontier-workbench.lovable.app/builder)
 
 ## Data
 
