@@ -40,7 +40,6 @@ function ArenaPage() {
       <p className="mt-0" style={{ marginBottom: "var(--content-gap)" }}>
         <Gloss>Base is the model as Google released it; V1 to V4 are the checkpoints saved at the end of each generation of post-training. Each suite below is a fixed set of test items.</Gloss>
       </p>
-      </GlossScope>
       <div className="mb-6">
         <Seg
           label="Suite"
@@ -54,14 +53,13 @@ function ArenaPage() {
           ]}
         />
       </div>
-      <GlossScope key={suite}>
+      <GlossScope inherit resetKey={suite}>
         <p className="-mt-4 mb-6" style={{ fontSize: 13, color: "var(--ol-muted)", lineHeight: 1.5 }}>
           <Gloss>{SUITE_LINES[suite]}</Gloss>
         </p>
         {suite === "pqc" ? <PqcSuite /> : suite === "cb" ? <CryptoBenchSuite /> : suite === "mcq" ? <McqSuite /> : <CtfSuite />}
-      </GlossScope>
-      <GlossScope>
         <EndpointPanel />
+      </GlossScope>
       </GlossScope>
       <GlossaryDetails />
     </div>

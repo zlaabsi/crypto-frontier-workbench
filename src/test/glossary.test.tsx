@@ -1,3 +1,4 @@
+import { StrictMode } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { Gloss, GlossaryProvider, GlossScope, markGlossaryText } from "@/components/Glossary";
@@ -36,5 +37,44 @@ describe("glossary terms", () => {
     expect(screen.getByRole("tooltip")).toHaveTextContent("White Circle");
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+  });
+
+  it("marks a term repeated in two sections of the same page scope once", () => {
+    render(
+      <GlossaryProvider>
+        <GlossScope>
+          <section><h2>One</h2><p><Gloss>Base model.</Gloss></p></section>
+          <section><h2>Two</h2><p><Gloss>Base again.</Gloss></p></section>
+        </GlossScope>
+      </GlossaryProvider>,
+    );
+    expect(screen.getAllByRole("button", { name: "Base" })).toHaveLength(1);
+    expect(screen.getByText("One").closest("section")).toContainElement(screen.getByRole("button", { name: "Base" }));
+  });
+
+  it("does not re-mark in an inheriting child scope a term marked by its parent before it", () => {
+    render(
+      <GlossaryProvider>
+        <GlossScope>
+          <Gloss>Base first.</Gloss>
+          <GlossScope inherit resetKey="a"><Gloss>Base and White Circle.</Gloss></GlossScope>
+        </GlossScope>
+      </GlossaryProvider>,
+    );
+    expect(screen.getAllByRole("button", { name: "Base" })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: "White Circle" })).toHaveLength(1);
+  });
+
+  it("keeps the first occurrence marked under StrictMode double rendering", () => {
+    render(
+      <StrictMode>
+        <GlossaryProvider>
+          <GlossScope><Gloss>Base one.</Gloss><Gloss>Base two.</Gloss></GlossScope>
+        </GlossaryProvider>
+      </StrictMode>,
+    );
+    const marks = screen.getAllByRole("button", { name: "Base" });
+    expect(marks).toHaveLength(1);
+    expect(marks[0]?.parentElement?.textContent).toContain("Base one.");
   });
 });

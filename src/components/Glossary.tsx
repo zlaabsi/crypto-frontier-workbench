@@ -25,7 +25,14 @@ const MATCHERS = glossary.flatMap((entry) =>
 type MarkedPiece = string | { entry: GlossaryEntry; text: string };
 
 /** Mark the first available occurrence of each term, preferring the longest match at a position. */
-export function markGlossaryText(text: string, used: Set<string>): MarkedPiece[] {
+export function markGlossaryText(
+  text: string,
+  used: Set<string> | Map<string, string>,
+  owner = "",
+): MarkedPiece[] {
+  const local = new Set<string>();
+  const taken = (id: string) => local.has(id) || (used instanceof Map ? used.has(id) && used.get(id) !== owner : used.has(id));
+  const claim = (id: string) => { local.add(id); if (used instanceof Map) used.set(id, owner); else used.add(id); };
   const pieces: MarkedPiece[] = [];
   let offset = 0;
 
@@ -34,7 +41,7 @@ export function markGlossaryText(text: string, used: Set<string>): MarkedPiece[]
     let best: { entry: GlossaryEntry; start: number; end: number } | undefined;
 
     for (const { entry, regex } of MATCHERS) {
-      if (used.has(entry.id)) continue;
+      if (taken(entry.id)) continue;
       const match = regex.exec(remaining);
       if (!match || match[0].length === 0) continue;
       const start = offset + match.index;
@@ -47,7 +54,7 @@ export function markGlossaryText(text: string, used: Set<string>): MarkedPiece[]
     if (!best) break;
     if (best.start > offset) pieces.push(text.slice(offset, best.start));
     pieces.push({ entry: best.entry, text: text.slice(best.start, best.end) });
-    used.add(best.entry.id);
+    claim(best.entry.id);
     offset = best.end;
   }
 
@@ -55,12 +62,21 @@ export function markGlossaryText(text: string, used: Set<string>): MarkedPiece[]
   return pieces;
 }
 
-type ScopeValue = { used: Set<string> };
+/** id -> owner (the useId of the Gloss that marked it); owner ids make marking idempotent under StrictMode re-renders. */
+type ScopeValue = { used: Map<string, string> };
 const ScopeContext = createContext<ScopeValue | null>(null);
 
-export function GlossScope({ children }: { children: ReactNode }) {
-  const used = useRef(new Set<string>());
-  const value = useMemo(() => ({ used: used.current }), []);
+/**
+ * One scope = one page: each term is marked once, at its first occurrence in render (document) order.
+ * `inherit` seeds the set from the parent scope at creation; `resetKey` starts a fresh copy when it changes.
+ */
+export function GlossScope({ children, inherit = false, resetKey }: { children: ReactNode; inherit?: boolean; resetKey?: string | number }) {
+  const parent = useContext(ScopeContext);
+  const value = useMemo<ScopeValue>(
+    () => ({ used: inherit && parent ? new Map(parent.used) : new Map() }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [resetKey, inherit, parent],
+  );
   return <ScopeContext.Provider value={value}>{children}</ScopeContext.Provider>;
 }
 
@@ -209,14 +225,15 @@ function Term({ entry, text }: { entry: GlossaryEntry; text: string }) {
 
 export function Gloss({ children }: { children: string }) {
   const scope = useContext(ScopeContext);
-  const fallback = useRef(new Set<string>());
+  const fallback = useRef(new Map<string, string>());
+  const owner = useId();
   const cache = useRef<{ source: string; scope: ScopeValue | null; pieces: MarkedPiece[] } | null>(null);
 
   if (!cache.current || cache.current.source !== children || cache.current.scope !== scope) {
     cache.current = {
       source: children,
       scope,
-      pieces: markGlossaryText(children, scope?.used ?? fallback.current),
+      pieces: markGlossaryText(children, scope?.used ?? fallback.current, owner),
     };
   }
 

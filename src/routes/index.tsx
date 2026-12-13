@@ -91,17 +91,17 @@ function Home() {
         <p>
           <Gloss>The writeup tells that story. This workbench is where you can check it: open individual answers, read the preference pairs the model was trained on, and rebuild the command of each training stage.</Gloss>
         </p>
-      </GlossScope>
+      
 
-      <GlossScope>
+      
         <h2 className="section-h2">What was measured</h2>
         <p><Gloss>Five suites of test items, each scored for Base and for the four checkpoints.</Gloss></p>
         <Figure n={1} caption={<Gloss>{`Score of each checkpoint on the five suites, in percent. The dashed line marks Base. PQC-Frontier is the mean over ${fmt(nSeeds)} evaluation seeds on the frozen test split. Source: benchmarks.json.`}</Gloss>}>
           <SuitesFigure />
         </Figure>
-      </GlossScope>
+      
 
-      <GlossScope>
+      
         <h2 className="section-h2">How it was trained</h2>
         <p>
           <Gloss>{`${fmt((halo.stages ?? []).length)} stages lead from Base to V4: supervised fine-tuning, preference optimisation on chosen and rejected answers, and weight soups that mix two checkpoints. Only the first stage trains the experts of the model; the bar below shows, for each stage, the share of that expert update its checkpoint still carries. It is a mixing coefficient: exact for soups, unchanged by attention-only training.`}</Gloss>
@@ -110,9 +110,9 @@ function Home() {
           <StagesFigure />
         </Figure>
         <Link to="/builder" className="tc-link">Open the Config Builder</Link>
-      </GlossScope>
+      
 
-      <GlossScope>
+      
         <h2 className="section-h2">What the guardrail changed</h2>
         <p>
           <Gloss>In the first generation, two training runs differed by one thing: whether White Circle policies scored each episode. The chart follows the share of episodes flagged for tampering with the test harness, step by step.</Gloss>
@@ -125,9 +125,9 @@ function Home() {
           {series.length ? null : <EmptyState>No A/B arms.</EmptyState>}
         </Figure>
         <Link to="/builder" className="tc-link">Open the reward-hacking A/B</Link>
-      </GlossScope>
+      
 
-      <GlossScope>
+      
         <h2 className="section-h2">Three tools</h2>
         <div className="border-t border-border">
           <ToolRow to="/arena" title="Trace Arena" open="Open the Trace Arena" mini={<CtfMini />}
@@ -137,9 +137,9 @@ function Home() {
           <ToolRow to="/builder" title="Config Builder" open="Open the Config Builder" mini={<ScatterMini />}
             text={`The ${fmt((benchmarks.ablations ?? []).length)} evaluated checkpoints placed by how much of the expert update they carry, the two reward-hacking runs, and the recorded command of every stage with a slider for the mixing weight of the soups.`} />
         </div>
-      </GlossScope>
+      
 
-      <GlossScope>
+      
         <h2 className="section-h2">The five checkpoints</h2>
         {gens.length === 0 ? (
         <EmptyState>No generation results in benchmarks.json.</EmptyState>
@@ -179,9 +179,9 @@ function Home() {
         <p className="mt-3 text-[15px] text-text-secondary">
           <Gloss>PQC is the mean and standard deviation over three seeds on the frozen test split. Scores of the ablation matrix in the Config Builder are measured on the validation split.</Gloss>
         </p>
-      </GlossScope>
+      
 
-      <GlossScope>
+      
         <h2 className="section-h2">Reading this site</h2>
         <ul className="list-disc pl-5">
           <li><Gloss>Every number is read from the JSON files in src/data. Nothing is estimated.</Gloss></li>

@@ -26,16 +26,16 @@ function BuilderPage() {
         <p className="mt-0" style={{ marginBottom: "var(--content-gap)" }}>
           <Gloss>Every point of the first chart is a checkpoint that was evaluated, placed by its expert drift share: the model is a mixture of experts, and only the first fine-tuning stage trains them. The second section compares two reinforcement-learning runs, with and without White Circle in the reward. The third gives the command of each training stage: SFT, DPO, and the weight soups that average two checkpoints.</Gloss>
         </p>
-      </GlossScope>
-      <GlossScope>
+      
+      
         <h2 className="section-h2">Ablation explorer</h2>
         <AblationExplorer />
-      </GlossScope>
-      <GlossScope>
+      
+      
         <h2 className="section-h2">Reward-hacking A/B</h2>
         <AbSection />
-      </GlossScope>
-      <GlossScope>
+      
+      
         <h2 className="section-h2">Config builder</h2>
         <ConfigBuilder />
       </GlossScope>

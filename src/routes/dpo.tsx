@@ -74,7 +74,7 @@ function DpoPage() {
           <a className="tc-link" href={DATASET_URL}>{fmt(dpo.dataset_repo)}</a>
           <Gloss>. Both continuations start from the same conversation prefix, so each pair isolates one decision. DPO, direct preference optimisation, trains on such pairs; the rejected side of some of them is an episode flagged by a White Circle policy.</Gloss>
         </p>
-      </GlossScope>
+      
       {pairs.length === 0 ? (
         <EmptyState>No pairs in dpo_pairs_sample.json.</EmptyState>
       ) : (
@@ -147,7 +147,7 @@ function DpoPage() {
           </div>
         </>
       )}
-      <GlossScope>
+      
         <h2 className="section-h2">White Circle policies</h2>
         <p><Gloss>Policies are not attributed to individual pairs in this sample.</Gloss></p>
         {(halo.white_circle_policies ?? []).length === 0 ? <EmptyState>No policies in halo_recipes.json.</EmptyState> : null}
