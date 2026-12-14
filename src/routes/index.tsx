@@ -4,6 +4,7 @@ import { EmptyState } from "@/components/SiteShell";
 import { LineChart } from "@/components/builder/AbChart";
 import { CtfMini, DpoMini, Figure, ScatterMini, StagesFigure, SuitesFigure } from "@/components/home/Figures";
 import { Gloss, GlossaryDetails, GlossScope } from "@/components/Glossary";
+import { Reveal } from "@/components/Reveal";
 import { benchmarks, dpo, fmt, halo, orderedGenerations, type Step } from "@/data";
 
 const DESC = "Companion workbench to the Crypto-Frontier writeup: a Gemma 4 mixture-of-experts model post-trained for defensive and post-quantum cryptography.";
@@ -38,7 +39,7 @@ function ToolRow({ to, title, text, open, mini }: { to: "/arena" | "/dpo" | "/bu
         <p className="mb-2 mt-2"><Gloss>{text}</Gloss></p>
         <Link to={to} className="tc-link">{open}</Link>
       </div>
-      <div className="figure-stage min-w-0 p-3" style={{ alignSelf: "start" }}>{mini}</div>
+      <Reveal className="figure-stage min-w-0 p-3" style={{ alignSelf: "start" }}>{mini}</Reveal>
     </div>
   );
 }

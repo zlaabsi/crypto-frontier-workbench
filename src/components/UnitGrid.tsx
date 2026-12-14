@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { cellDelay, useReveal } from "./Reveal";
 
 export interface UnitCell { id: string; on: boolean; tip: string; mark?: boolean }
 export interface UnitRow { key: string; label: string; color: string; cells: UnitCell[] }
@@ -8,6 +9,7 @@ interface Props { rows: UnitRow[]; perLine?: number; size?: number; gap?: number
 /** One small square per item; filled with the series colour when on. Arrow keys move focus. */
 export function UnitGrid({ rows, perLine = 45, size = 10, gap = 2, labelWidth = 96, ariaLabel }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
+  const { ref: revealRef, isIn, isSettled } = useReveal<SVGSVGElement>();
   const [active, setActive] = useState(0);
   const [tip, setTip] = useState<{ x: number; y: number; text: string } | null>(null);
 
@@ -50,8 +52,8 @@ export function UnitGrid({ rows, perLine = 45, size = 10, gap = 2, labelWidth = 
   return (
     <div ref={wrap} className="relative">
       <div className="table-scroll">
-        <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="group" aria-label={ariaLabel} onKeyDown={onKey}>
-          <g className="chart-axis">
+        <svg ref={revealRef} data-reveal="" width={width} height={height} viewBox={`0 0 ${width} ${height}`} className={`${isIn ? "is-in" : ""}${isSettled ? " is-settled" : ""}`} role="group" aria-label={ariaLabel} onKeyDown={onKey}>
+          <g className="chart-axis" data-reveal-label="">
             {layout.map(({ r, top }) => (
               <text key={r.key} x={0} y={top + size - 1}>{r.label}</text>
             ))}
@@ -60,6 +62,7 @@ export function UnitGrid({ rows, perLine = 45, size = 10, gap = 2, labelWidth = 
             <g key={i}>
               <rect
                 data-i={i}
+                data-reveal-cell=""
                 x={x}
                 y={cy}
                 width={size}
@@ -67,13 +70,13 @@ export function UnitGrid({ rows, perLine = 45, size = 10, gap = 2, labelWidth = 
                 rx={1}
                 tabIndex={i === active ? 0 : -1}
                 aria-label={c.tip}
-                style={c.on ? { fill: color } : { fill: "var(--ol-grid)", stroke: "var(--ol-rule)", strokeWidth: 0.6 }}
+                style={{ ...(c.on ? { fill: color } : { fill: "var(--ol-grid)", stroke: "var(--ol-rule)", strokeWidth: 0.6 }), ...cellDelay(i, flat.length) }}
                 onMouseEnter={(e) => show(e.currentTarget, c.tip)}
                 onMouseLeave={() => setTip(null)}
                 onFocus={(e) => { setActive(i); show(e.currentTarget, c.tip); }}
                 onBlur={() => setTip(null)}
               />
-              {c.mark ? <rect x={x + size - 3} y={cy} width={3} height={3} style={{ fill: "var(--c-bad)" }} pointerEvents="none" /> : null}
+              {c.mark ? <rect data-reveal-cell="" style={{ fill: "var(--c-bad)", ...cellDelay(i, flat.length) }} x={x + size - 3} y={cy} width={3} height={3} pointerEvents="none" /> : null}
             </g>
           ))}
         </svg>

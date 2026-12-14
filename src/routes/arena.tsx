@@ -33,8 +33,9 @@ const SUITE_LINES: Record<Suite, string> = {
 
 function ArenaPage() {
   const [suite, setSuite] = useState<Suite>("cb");
+  const [suiteChanged, setSuiteChanged] = useState(false);
   return (
-    <div className="page-wide">
+    <div className="page-wide" data-reveal-fast={suiteChanged ? "true" : undefined}>
       <GlossScope>
       <h1 className="page-title"><Gloss>Before / After Trace Arena</Gloss></h1>
       <p className="mt-0" style={{ marginBottom: "var(--content-gap)" }}>
@@ -44,7 +45,7 @@ function ArenaPage() {
         <Seg
           label="Suite"
           value={suite}
-          onChange={setSuite}
+          onChange={(next) => { setSuiteChanged(true); setSuite(next); }}
           options={[
             { value: "pqc", label: "PQC-Frontier" },
             { value: "cb", label: "CryptoBench" },

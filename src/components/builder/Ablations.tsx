@@ -1,11 +1,12 @@
 import { scaleLinear } from "d3-scale";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { benchmarks, fmt, nameOf, seriesColor, type Ablation, type Generation } from "@/data";
 import { EmptyState } from "../SiteShell";
 import { Seg } from "../Seg";
 import { SPLIT_NOTE } from "./ConfigBuilder";
 import { MODEL_ORDER } from "@/data";
 import { Gloss } from "../Glossary";
+import { barDelay, useReveal } from "../Reveal";
 
 type Metric = "pqc" | "general" | "cb" | "mcq" | "ctf";
 const METRICS: { value: Metric; label: string; base: (g: Generation | undefined) => number | undefined }[] = [
@@ -39,7 +40,7 @@ export function AblationExplorer() {
   const [sel, setSel] = useState<string | null>(null);
   const [hover, setHover] = useState<string | null>(null);
   const [sort, setSort] = useState<{ key: keyof Ablation; dir: 1 | -1 } | null>(null);
-  const box = useRef<HTMLDivElement>(null);
+  const { ref: box, isIn, isSettled } = useReveal<HTMLDivElement>();
   const m = METRICS.find((x) => x.value === metric)!;
   const baseVal = m.base(base);
 
@@ -88,12 +89,12 @@ export function AblationExplorer() {
   return (
     <div className="flex flex-col gap-4">
       <Seg label="Y metric" value={metric} onChange={setMetric} options={METRICS.map(({ value, label }) => ({ value, label }))} />
-      <div ref={box} className="figure-stage relative p-2">
+      <div ref={box} data-reveal="" className={`figure-stage relative p-2${isIn ? " is-in" : ""}${isSettled ? " is-settled" : ""}`}>
         <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label={`Ablations: ${m.label} against MoE expert drift share`}>
-          <g className="chart-grid">
+          <g className="chart-grid" data-reveal-axis="">
             {y.ticks(5).map((t) => <line key={t} x1={M.l} x2={W - M.r} y1={y(t)} y2={y(t)} />)}
           </g>
-          <g className="chart-axis">
+          <g className="chart-axis" data-reveal-axis="">
             <line x1={M.l} x2={plotR} y1={H - M.b} y2={H - M.b} />
             {x.ticks(5).map((t) => <text key={t} x={x(t)} y={H - M.b + 16} textAnchor="middle">{t}</text>)}
             {y.ticks(5).map((t) => <text key={t} x={M.l - 6} y={y(t) + 4} textAnchor="end">{t}</text>)}
@@ -103,31 +104,32 @@ export function AblationExplorer() {
             <line x1={stripX0} x2={stripX0} y1={M.t + 22} y2={H - M.b} />
           </g>
           {baseVal !== undefined ? (
-            <g>
-              <line className="chart-ref" x1={M.l} x2={W - M.r} y1={y(baseVal)} y2={y(baseVal)} />
-              <text className="chart-axis" x={M.l + 4} y={y(baseVal) - 5} style={{ fontSize: 12, fill: "var(--ol-ink2)" }}>Base</text>
-            </g>
+            <>
+              <line data-reveal-axis="" className="chart-ref" x1={M.l} x2={W - M.r} y1={y(baseVal)} y2={y(baseVal)} />
+              <text data-reveal-label="" className="chart-axis" x={M.l + 4} y={y(baseVal) - 5} style={{ fontSize: 12, fill: "var(--ol-ink2)" }}>Base</text>
+            </>
           ) : null}
-          {champGroups.map((g) => {
+          {champGroups.map((g, i) => {
             const { cx, cy } = g.pos;
             const above = cy - 14 >= M.t + 10;
             return (
               <g key={g.ids.join()} pointerEvents="none">
-                <circle cx={cx} cy={cy} r={9} fill="none" style={{ stroke: "var(--ol-ink)", strokeWidth: 2.4 }} />
-                <text x={Math.min(cx + 12, W - M.r - 4)} y={above ? cy - 10 : cy + 22} textAnchor={cx + 12 > W - M.r - 60 ? "end" : "start"} style={{ fontSize: 12, fill: "var(--ol-ink)", fontWeight: 600 }}>{g.label}</text>
+                <circle data-reveal-dot="" style={{ stroke: "var(--ol-ink)", strokeWidth: 2.4, ...barDelay(i) }} cx={cx} cy={cy} r={9} fill="none" />
+                <text data-reveal-label="" x={Math.min(cx + 12, W - M.r - 4)} y={above ? cy - 10 : cy + 22} textAnchor={cx + 12 > W - M.r - 60 ? "end" : "start"} style={{ fontSize: 12, fill: "var(--ol-ink)", fontWeight: 600 }}>{g.label}</text>
               </g>
             );
           })}
-          {pts.map((a) => {
+          {pts.map((a, i) => {
             const { cx, cy } = pos(a);
             const on = a.id === sel;
             return (
               <g key={a.id}>
-                {on ? <circle cx={cx} cy={cy} r={12} fill="none" style={{ stroke: "var(--ol-ink2)", strokeWidth: 1, strokeDasharray: "2 2" }} /> : null}
+                {on ? <circle data-reveal-dot="" cx={cx} cy={cy} r={12} fill="none" style={{ stroke: "var(--ol-ink2)", strokeWidth: 1, strokeDasharray: "2 2" }} /> : null}
                 <circle
+                  data-reveal-dot=""
                   className="chart-dot cursor-pointer"
                   cx={cx} cy={cy} r={6}
-                  style={{ fill: a.gen ? seriesColor(a.gen) : "var(--c-base)" }}
+                  style={{ fill: a.gen ? seriesColor(a.gen) : "var(--c-base)", ...barDelay(i) }}
                   tabIndex={0}
                   role="button"
                   aria-label={`${a.label ?? a.id}: ${fmt(a[metric], 2)}`}

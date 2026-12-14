@@ -4,6 +4,7 @@ import { CopyButton } from "../CopyButton";
 import { EmptyState } from "../SiteShell";
 import { TranscriptBlock } from "../Transcript";
 import { Gloss } from "../Glossary";
+import { barDelay, useReveal } from "../Reveal";
 
 type Tok = { t: string; ph?: boolean };
 const lit = (t: string): Tok => ({ t });
@@ -44,6 +45,7 @@ export function ConfigBuilder() {
   const [selId, setSelId] = useState(stages[0]?.id);
   const s = stages.find((x) => x.id === selId);
   const [alpha, setAlpha] = useState<number | undefined>(s?.alpha);
+  const { ref: lineageRef, isIn: lineageIn, isSettled: lineageSettled } = useReveal<HTMLOListElement>();
   useEffect(() => setAlpha(s?.alpha), [s?.id, s?.alpha]);
   if (stages.length === 0) return <EmptyState>No stages in halo_recipes.json.</EmptyState>;
 
@@ -68,17 +70,17 @@ export function ConfigBuilder() {
   return (
     <div className="flex flex-col gap-6">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
-        <ol className="m-0 flex list-none flex-col items-stretch p-0" aria-label="Training stages">
+        <ol ref={lineageRef} data-reveal="" className={`m-0 flex list-none flex-col items-stretch p-0${lineageIn ? " is-in" : ""}${lineageSettled ? " is-settled" : ""}`} aria-label="Training stages" style={{ ["--reveal-dot-delay" as string]: "500ms" }}>
           {rows.map((row, ri) => (
             <Fragment key={ri}>
-              {ri > 0 ? (row.length > 1 ? <li aria-hidden className="mx-auto h-3 w-1/2 border-x border-t border-rule" /> : rows[ri - 1]!.length > 1 ? <li aria-hidden className="mx-auto h-3 w-1/2 border-x border-b border-rule" /> : <li aria-hidden className="mx-auto h-4 w-px bg-rule" />) : null}
-              {ri > 0 && rows[ri - 1]!.length > 1 ? <li aria-hidden className="mx-auto h-3 w-px bg-rule" /> : null}
+              {ri > 0 ? (row.length > 1 ? <li data-reveal-bar="" style={barDelay(ri - 1)} aria-hidden className="mx-auto h-3 w-1/2 border-x border-t border-rule" /> : rows[ri - 1]!.length > 1 ? <li data-reveal-bar="" style={barDelay(ri - 1)} aria-hidden className="mx-auto h-3 w-1/2 border-x border-b border-rule" /> : <li data-reveal-bar="" style={barDelay(ri - 1)} aria-hidden className="mx-auto h-4 w-px bg-rule" />) : null}
+              {ri > 0 && rows[ri - 1]!.length > 1 ? <li data-reveal-bar="" style={barDelay(ri - 1)} aria-hidden className="mx-auto h-3 w-px bg-rule" /> : null}
               <li className={row.length > 1 ? "grid grid-cols-2 gap-2" : ""}>
                 {row.map((st) => (
-                  <button key={st.id} type="button" className="list-item rounded-md border border-rule" aria-current={st.id === selId} onClick={() => setSelId(st.id)}>
-                    <span className="text-ink">{st.name ?? st.id}</span>
+                  <button key={st.id} data-reveal-dot="" style={barDelay(ri)} type="button" className="list-item rounded-md border border-rule" aria-current={st.id === selId} onClick={() => setSelId(st.id)}>
+                    <span className="text-ink" data-reveal-label="">{st.name ?? st.id}</span>
                     <br />
-                    <span className="meta">{st.method ?? "\u2013"} · drift {fmt(st.moe_drift_pct, 2)} %</span>
+                    <span className="meta" data-reveal-label="">{st.method ?? "\u2013"} · drift {fmt(st.moe_drift_pct, 2)} %</span>
                   </button>
                 ))}
               </li>

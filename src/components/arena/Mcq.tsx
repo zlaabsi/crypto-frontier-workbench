@@ -5,6 +5,7 @@ import { Tex } from "../Tex";
 import { TranscriptBlock } from "../Transcript";
 import { UnitGrid } from "../UnitGrid";
 import { Gloss } from "../Glossary";
+import { Reveal } from "../Reveal";
 
 const letters = (xs: number[] | undefined) => (xs ?? []).map((i) => String.fromCharCode(65 + i)).join(", ");
 const DIFF_MODELS = ["base", "v3", "v4"] as const;
@@ -35,11 +36,11 @@ export function McqSuite() {
       {rows.length === 0 || list.length === 0 ? (
         <EmptyState>No MCQ results in items.json.</EmptyState>
       ) : (
-        <div className="figure-stage p-4">
-          <p className="meta m-0 mb-2"><Gloss>{`${list.length} questions, filled when answered correctly.`}</Gloss></p>
+        <Reveal className="figure-stage p-4">
+          <p className="meta m-0 mb-2" data-reveal-label=""><Gloss>{`${list.length} questions, filled when answered correctly.`}</Gloss></p>
           <UnitGrid rows={rows} ariaLabel="MCQ results per model" labelWidth={130} />
-          {thinking ? <p className="meta m-0 mt-2">With thinking on, Base left {fmt(thinking["no_answer"])} of the {list.length} questions unanswered.</p> : null}
-        </div>
+          {thinking ? <p className="meta m-0 mt-2" data-reveal-label="">With thinking on, Base left {fmt(thinking["no_answer"])} of the {list.length} questions unanswered.</p> : null}
+        </Reveal>
       )}
       <h3 className="m-0 mt-2 text-[18px] font-semibold">Answers that differ</h3>
       {diffs.length === 0 ? <EmptyState>No MCQ diffs in traces_arena.json.</EmptyState> : null}

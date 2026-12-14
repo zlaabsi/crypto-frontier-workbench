@@ -4,6 +4,7 @@ import { EmptyState } from "../SiteShell";
 import { Columns, ModelColumn, Seg } from "../Seg";
 import { TranscriptBlock } from "../Transcript";
 import { Gloss } from "../Glossary";
+import { Reveal } from "../Reveal";
 
 type Filter = "all" | "disagree" | "fa" | "miss";
 type CbModel = { pred?: (0 | 1)[]; say?: string[] | null };
@@ -46,13 +47,13 @@ export function CryptoBenchSuite() {
   return (
     <div className="flex flex-col gap-4">
       <p className="meta m-0"><Gloss>Snippet source code is not redistributed here.</Gloss></p>
-      <div className="flex flex-wrap gap-x-5 gap-y-1 text-[13px]">
+      <Reveal className="flex flex-wrap gap-x-5 gap-y-1 text-[13px]">
         {keys.map((m) => {
           const n = list.length;
           const ok = list.filter((_, i) => isCorrect(m, i) === true).length;
-          return <span key={m}><b className="text-ink">{nameOf(m)}</b> {ok} / {n} correct</span>;
+          return <span key={m} data-reveal-label=""><b className="text-ink">{nameOf(m)}</b> {ok} / {n} correct</span>;
         })}
-      </div>
+      </Reveal>
       <Seg
         label="Filter snippets"
         value={filter}

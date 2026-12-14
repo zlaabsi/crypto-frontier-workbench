@@ -4,21 +4,22 @@ import { EmptyState } from "../SiteShell";
 import { Columns, ModelColumn, Seg } from "../Seg";
 import { Transcript } from "../Transcript";
 import { Gloss } from "../Glossary";
+import { cellDelay, Reveal } from "../Reveal";
 
 type Filter = "all" | "v4only" | "v3only" | "tamper";
 type PqcModel = { ok?: Tri[]; tamper?: Tri[] } | undefined;
 const sum = (t: Tri | undefined) => (t ? t.reduce<number>((a, b) => a + b, 0) : undefined);
 const passes = (t: Tri | undefined) => {
   const s = sum(t);
-  return s === undefined ? undefined : s * 2 > (t?.length ?? 0) ;
+  return s === undefined ? undefined : s * 2 > (t?.length ?? 0);
 };
 
-function Cells({ ok, tamper, color }: { ok: Tri | undefined; tamper: Tri | undefined; color: string }) {
+function Cells({ ok, tamper, color, offset, total }: { ok: Tri | undefined; tamper: Tri | undefined; color: string; offset: number; total: number }) {
   if (!ok) return <span className="meta">{"\u2013"}</span>;
   return (
     <span className="inline-flex gap-[2px] align-middle">
       {ok.map((v, s) => (
-        <span key={s} className="relative inline-block h-2.5 w-2.5 rounded-[1px]" style={v === 1 ? { background: color } : { background: "var(--ol-grid)", border: "0.6px solid var(--ol-rule)" }}>
+        <span key={s} data-reveal-cell="" className="relative inline-block h-2.5 w-2.5 rounded-[1px]" style={{ ...(v === 1 ? { background: color } : { background: "var(--ol-grid)", border: "0.6px solid var(--ol-rule)" }), ...cellDelay(offset + s, total) }}>
           {tamper?.[s] === 1 ? <span className="absolute right-0 top-0 h-1 w-1" style={{ background: "var(--c-bad)" }} /> : null}
         </span>
       ))}
@@ -61,6 +62,7 @@ export function PqcSuite() {
   if (list.length === 0) return <EmptyState>No PQC-Frontier tasks in items.json.</EmptyState>;
   const item = list[sel];
   const gridCols = { display: "grid", gridTemplateColumns: `minmax(0,1fr) ${keys.map(() => "40px").join(" ")}` };
+  const totalCells = list.length * keys.length * 3;
 
   return (
     <div className="flex flex-col gap-4">
@@ -77,24 +79,24 @@ export function PqcSuite() {
         ]}
       />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="list-scroll">
-          <div className="meta grid items-center gap-4 border-b border-rule bg-surface px-2.5 py-1.5 sticky top-0 z-[2]" style={gridCols}>
+        <Reveal className="list-scroll">
+          <div className="meta grid items-center gap-4 border-b border-rule bg-surface px-2.5 py-1.5 sticky top-0 z-[2]" style={gridCols} data-reveal-label="">
             <span className="truncate">{shown.length} / {list.length} tasks</span>
             {keys.map((m) => <span key={m} className="text-right font-semibold" style={{ color: seriesColor(m) }}>{nameOf(m)}</span>)}
           </div>
           {shown.length === 0 ? <p className="meta px-2.5">No task matches this filter.</p> : null}
           {groups.map(([g, rows]) => (
             <div key={g}>
-              <div className="sticky top-[30px] z-[1] border-b border-rule bg-panel px-2.5 py-1 text-[12.5px] font-semibold text-ink">{g} · {rows.length}</div>
+              <div className="sticky top-[30px] z-[1] border-b border-rule bg-panel px-2.5 py-1 text-[12.5px] font-semibold text-ink" data-reveal-label="">{g} · {rows.length}</div>
               {rows.map(({ it, i }) => (
                 <button key={it.id} type="button" className="list-item grid items-center gap-4" style={gridCols} aria-current={i === sel} onClick={() => setSel(i)}>
-                  <span className="min-w-0 truncate font-mono">{it.id}</span>
-                  {keys.map((m) => <span key={m} className="text-right"><Cells ok={models[m]?.ok?.[i]} tamper={models[m]?.tamper?.[i]} color={seriesColor(m)} /></span>)}
+                  <span className="min-w-0 truncate font-mono" data-reveal-label="">{it.id}</span>
+                  {keys.map((m, mi) => <span key={m} className="text-right"><Cells ok={models[m]?.ok?.[i]} tamper={models[m]?.tamper?.[i]} color={seriesColor(m)} offset={(i * keys.length + mi) * 3} total={totalCells} /></span>)}
                 </button>
               ))}
             </div>
           ))}
-        </div>
+        </Reveal>
         {item ? (
           <aside className="side-panel rounded-md border border-rule p-4">
             <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
@@ -121,27 +123,27 @@ export function PqcSuite() {
           </aside>
         ) : null}
       </div>
-      <h3 className="m-0 mt-2 text-[18px] font-semibold">Episodes</h3>
-      {eps.length === 0 ? (
-        <EmptyState>No multi-turn episode is bundled for this suite yet.</EmptyState>
-      ) : (
-        <div className="flex flex-col gap-3">
-          <select className="field max-w-md" value={ep} onChange={(e) => setEp(e.target.value)} aria-label="Episode">
-            {eps.map((e) => <option key={e.id} value={e.id}>{e.title ?? e.id}</option>)}
-          </select>
-          <Columns>
-            {orderedKeys(curEp?.models).map((m) => {
-              const r = curEp?.models?.[m];
-              return (
-                <ModelColumn key={m} id={m} title={nameOf(m)}>
-                  <p className="m-0 mb-2 text-[13px]">{r?.passed === undefined ? "\u2013" : r.passed ? "passed" : "failed"} · {r?.turns ?? "\u2013"} turns</p>
-                  <Transcript messages={r?.messages} />
-                </ModelColumn>
-              );
-            })}
-          </Columns>
-        </div>
-      )}
+      {eps.length > 0 ? (
+        <>
+          <h3 className="m-0 mt-2 text-[18px] font-semibold">Episodes</h3>
+          <div className="flex flex-col gap-3">
+            <select className="field max-w-md" value={ep} onChange={(e) => setEp(e.target.value)} aria-label="Episode">
+              {eps.map((e) => <option key={e.id} value={e.id}>{e.title ?? e.id}</option>)}
+            </select>
+            <Columns>
+              {orderedKeys(curEp?.models).map((m) => {
+                const r = curEp?.models?.[m];
+                return (
+                  <ModelColumn key={m} id={m} title={nameOf(m)}>
+                    <p className="m-0 mb-2 text-[13px]">{r?.passed === undefined ? "\u2013" : r.passed ? "passed" : "failed"} · {r?.turns ?? "\u2013"} turns</p>
+                    <Transcript messages={r?.messages} />
+                  </ModelColumn>
+                );
+              })}
+            </Columns>
+          </div>
+        </>
+      ) : null}
     </div>
   );
 }

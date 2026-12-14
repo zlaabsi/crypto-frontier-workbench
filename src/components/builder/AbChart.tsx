@@ -5,6 +5,7 @@ import { benchmarks, fmt, type Step } from "@/data";
 import { EmptyState } from "../SiteShell";
 import { Seg } from "../Seg";
 import { Gloss } from "../Glossary";
+import { useReveal } from "../Reveal";
 
 type Metric = "tamper" | "pass" | "vector" | "turns" | "flagged" | "scored";
 const GUARDED_ONLY: Metric[] = ["flagged", "scored"];
@@ -13,6 +14,7 @@ export function LineChart({ series, w, h, yLabel, compact }: {
   series: { key: string; label: string; color: string; steps: Step[]; get: (s: Step) => number | undefined }[];
   w: number; h: number; yLabel: string; compact?: boolean;
 }) {
+  const { ref, isIn, isSettled } = useReveal<SVGSVGElement>();
   const M = compact ? { t: 18, r: 10, b: 22, l: 32 } : { t: 16, r: 150, b: 40, l: 44 };
   const all = series.flatMap((s) => s.steps.map((st) => ({ x: st.step, y: s.get(st) })));
   const xs = all.map((p) => p.x);
@@ -20,9 +22,9 @@ export function LineChart({ series, w, h, yLabel, compact }: {
   const x = scaleLinear().domain(xs.length ? [Math.min(...xs), Math.max(...xs)] : [0, 1]).range([M.l, w - M.r]);
   const y = scaleLinear().domain([Math.min(0, ...ys), ys.length ? Math.max(...ys) : 1]).nice().range([h - M.b, M.t]);
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} className="block h-auto w-full" role="img" aria-label={yLabel}>
-      <g className="chart-grid">{y.ticks(compact ? 3 : 5).map((t) => <line key={t} x1={M.l} x2={w - M.r} y1={y(t)} y2={y(t)} />)}</g>
-      <g className="chart-axis">
+    <svg ref={ref} data-reveal="" viewBox={`0 0 ${w} ${h}`} className={`block h-auto w-full${isIn ? " is-in" : ""}${isSettled ? " is-settled" : ""}`} role="img" aria-label={yLabel}>
+      <g className="chart-grid" data-reveal-axis="">{y.ticks(compact ? 3 : 5).map((t) => <line key={t} x1={M.l} x2={w - M.r} y1={y(t)} y2={y(t)} />)}</g>
+      <g className="chart-axis" data-reveal-axis="">
         <line x1={M.l} x2={w - M.r} y1={h - M.b} y2={h - M.b} />
         {x.ticks(compact ? 3 : Math.max(3, Math.min(9, Math.floor((w - M.l - M.r) / 55)))).map((t) => <text key={t} x={x(t)} y={h - M.b + 14} textAnchor="middle">{t}</text>)}
         {y.ticks(compact ? 3 : 5).map((t) => <text key={t} x={M.l - 5} y={y(t) + 4} textAnchor="end">{t}</text>)}
@@ -43,7 +45,7 @@ export function LineChart({ series, w, h, yLabel, compact }: {
         return ends.map((e) => {
           const moved = Math.abs(e.y - 4 - e.y0) > 0.5;
           return (
-            <g key={e.key}>
+            <g key={e.key} data-reveal-label="">
               {moved ? <line x1={e.x} y1={e.y0} x2={e.x + 10} y2={e.y - 4} style={{ stroke: e.color, strokeWidth: 1 }} /> : null}
               <text x={e.x + (moved ? 12 : 6)} y={e.y} style={{ fontSize: 12, fill: e.color, fontWeight: 600 }}>{e.label}</text>
             </g>
@@ -55,7 +57,7 @@ export function LineChart({ series, w, h, yLabel, compact }: {
         const d = line<readonly [number, number]>().x((p) => x(p[0])).y((p) => y(p[1]))(pts) ?? "";
         return (
           <g key={s.key}>
-            <path d={d} className="chart-line" style={{ stroke: s.color }} />
+            <path d={d} className="chart-line" data-reveal-line="" pathLength={1} style={{ stroke: s.color }} />
           </g>
         );
       })}
