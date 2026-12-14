@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Gate entrances by comfortable viewport visibility, visible-only safety, and initial-load delay.
+- [x] Test viewport rules and verify stepwise home-page scrolling at desktop and phone sizes.
+
 - [x] Replace transition entrances with snapshot-scoped keyframes and verify repeated reloads.
 - [x] Use column-based wipes in UnitGrid and the home CTF miniature; verify timing and fallbacks.
 

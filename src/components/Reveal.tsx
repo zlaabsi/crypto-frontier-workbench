@@ -2,11 +2,44 @@ import { useEffect, useRef, useState, type CSSProperties, type HTMLAttributes, t
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
+const viewportChecks = new Set<() => void>();
+let initialMountBatch = true;
+
+function checkViewport() {
+  viewportChecks.forEach((check) => check());
+}
+
+function subscribeViewport(check: () => void) {
+  if (viewportChecks.size === 0) {
+    window.addEventListener("scroll", checkViewport, { passive: true });
+    window.addEventListener("resize", checkViewport, { passive: true });
+  }
+  viewportChecks.add(check);
+  queueMicrotask(() => { initialMountBatch = false; });
+  return () => {
+    viewportChecks.delete(check);
+    if (viewportChecks.size === 0) {
+      window.removeEventListener("scroll", checkViewport);
+      window.removeEventListener("resize", checkViewport);
+    }
+  };
+}
+
+/** Height-based visibility also works for wide SVGs clipped by their scroll container. */
+export function isRevealInView(rect: Pick<DOMRectReadOnly, "top" | "bottom" | "height">, viewportTop: number, viewportBottom: number, atBottom: boolean) {
+  const viewportHeight = viewportBottom - viewportTop;
+  const visibleHeight = Math.max(0, Math.min(rect.bottom, viewportBottom) - Math.max(rect.top, viewportTop));
+  if (rect.height <= 0 || visibleHeight <= 0) return false;
+  return visibleHeight >= rect.height * 0.6
+    || (rect.height > viewportHeight * 0.7 && rect.top <= viewportTop + viewportHeight * 0.45)
+    || atBottom;
+}
+
 export function prefersReducedMotion() {
   return typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia(REDUCED_MOTION).matches;
 }
 
-/** Reveals one graphic at 25% visibility, once, with a visible-by-default fallback. */
+/** Reveals one graphic once it is comfortably in view, with visible-by-default fallbacks. */
 export function useReveal<T extends HTMLElement | SVGElement>(): { ref: RefObject<T | null>; isIn: boolean; isSettled: boolean } {
   const ref = useRef<T>(null);
   const [isIn, setIsIn] = useState(false);
@@ -30,6 +63,10 @@ export function useReveal<T extends HTMLElement | SVGElement>(): { ref: RefObjec
     let stopEntrance: (() => void) | undefined;
     let finish: ReturnType<typeof setTimeout> | undefined;
     let safety: ReturnType<typeof setTimeout> | undefined;
+    let startDelay: ReturnType<typeof setTimeout> | undefined;
+    const atPageBottom = () => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+    const inView = () => isRevealInView(element.getBoundingClientRect(), 0, window.innerHeight, atPageBottom());
+    let delayAtMount = initialMountBatch && !element.closest('[data-reveal-fast="true"]') && inView();
     const reveal = (animate = true) => {
       if (revealed) return;
       revealed = true;
@@ -60,31 +97,59 @@ export function useReveal<T extends HTMLElement | SVGElement>(): { ref: RefObjec
       observer.unobserve(element);
       if (safety !== undefined) clearTimeout(safety);
     };
-    const scheduleReveal = () => {
+    const scheduleReveal = (safetyOverride = false) => {
       if (queued || revealed) return;
       queued = true;
-      frame = requestAnimationFrame(() => {
-        frame = requestAnimationFrame(() => reveal(element.getBoundingClientRect().bottom > 0));
-      });
+      const start = () => {
+        frame = requestAnimationFrame(() => {
+          frame = requestAnimationFrame(() => {
+            queued = false;
+            const rect = element.getBoundingClientRect();
+            if (rect.bottom <= 0) reveal(false);
+            else if (inView() || (safetyOverride && rect.top < window.innerHeight && rect.bottom > 0)) reveal();
+          });
+        });
+      };
+      if (delayAtMount && !safetyOverride) {
+        delayAtMount = false;
+        startDelay = setTimeout(start, 350);
+      }
+      else start();
+    };
+    const check = () => {
+      if (revealed) return;
+      const rect = element.getBoundingClientRect();
+      if (rect.bottom <= 0) reveal(false);
+      else if (inView()) scheduleReveal();
     };
     const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.25)) scheduleReveal();
-    }, { threshold: 0.25 });
+      for (const entry of entries) {
+        if (entry.boundingClientRect.bottom <= 0) reveal(false);
+        else if (entry.isIntersecting && isRevealInView(entry.boundingClientRect, entry.rootBounds?.top ?? 0, entry.rootBounds?.bottom ?? window.innerHeight, atPageBottom())) scheduleReveal();
+      }
+    }, { threshold: [0, 0.25, 0.6, 1] });
     observer.observe(element);
+    const unsubscribe = subscribeViewport(check);
     // Scroll restoration can leave earlier graphics entirely above the viewport.
     mountFrame = requestAnimationFrame(() => {
       mountFrame = requestAnimationFrame(() => {
-        if (element.getBoundingClientRect().bottom <= 0) reveal(false);
+        check();
       });
     });
-    safety = setTimeout(() => reveal(), 2500);
+    safety = setTimeout(() => {
+      const rect = element.getBoundingClientRect();
+      if (rect.bottom <= 0) reveal(false);
+      else if (rect.top < window.innerHeight && rect.bottom > 0) scheduleReveal(true);
+    }, 2500);
 
     return () => {
       observer.disconnect();
+      unsubscribe();
       cancelAnimationFrame(frame);
       cancelAnimationFrame(mountFrame);
       if (safety !== undefined) clearTimeout(safety);
       if (finish !== undefined) clearTimeout(finish);
+      if (startDelay !== undefined) clearTimeout(startDelay);
       stopEntrance?.();
       element.removeAttribute("data-reveal-entering");
       element.querySelectorAll("[data-reveal-animate]").forEach((mark) => mark.removeAttribute("data-reveal-animate"));
