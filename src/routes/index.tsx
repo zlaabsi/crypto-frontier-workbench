@@ -74,7 +74,7 @@ function Home() {
     <div className="page-main">
       <GlossScope>
         <h1 className="page-title mb-2">Crypto-Frontier Workbench</h1>
-        <p className="mt-0 text-[0.9rem] text-text-secondary">
+        <p className="page-meta text-[0.9rem] text-text-secondary">
           <Gloss>Companion to </Gloss><a className="tc-link" href={WRITEUP}>the writeup</a>
           <Gloss> · White Circle Halo competition, ft-gemma track · Team lead: </Gloss>
           <a className="tc-link" href="https://github.com/zlaabsi">@zlaabsi</a>
