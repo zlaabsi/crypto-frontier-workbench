@@ -15,7 +15,7 @@ Team lead: [@zlaabsi](https://github.com/zlaabsi)
   </a>
 </p>
 
-<a href="https://crypto-frontier-workbench.lovable.app"><img src="docs/figure-1.png" alt="Figure 1 of the home page: the score of Base and of the four checkpoints on the five suites" width="640"></a>
+<a href="https://crypto-frontier-workbench.lovable.app"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/figure-1-dark.png"><img src="docs/figure-1.png" alt="Figure 1 of the home page: the score of Base and of the four checkpoints on the five suites" width="640"></picture></a>
 
 Crypto-Frontier is a post-trained version of `google/gemma-4-26B-A4B-it` for defensive and post-quantum cryptography, made with [White Circle Halo](https://github.com/whitecircle/halo) 1.3.0 for the White Circle Halo competition (track `ft-gemma`). The model, its datasets and the writeup are released separately:
 
@@ -39,19 +39,19 @@ The home page gives the context, three figures and the table of the five checkpo
 
 Base, V3 and V4 on the same CryptoBench snippet, each with its verdict and its explanation. V1 and V2 kept a verdict only.
 
-[![Trace Arena, CryptoBench suite](docs/arena.png)](https://crypto-frontier-workbench.lovable.app/arena)
+<a href="https://crypto-frontier-workbench.lovable.app/arena"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/arena-dark.png"><img src="docs/arena.png" alt="Trace Arena, CryptoBench suite"></picture></a>
 
 ### DPO Explorer
 
 One preference pair: the shared prefix, then the chosen answer beside the rejected one.
 
-[![DPO Explorer, one pair of the ML-KEM category](docs/dpo.png)](https://crypto-frontier-workbench.lovable.app/dpo)
+<a href="https://crypto-frontier-workbench.lovable.app/dpo"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/dpo-dark.png"><img src="docs/dpo.png" alt="DPO Explorer, one pair of the ML-KEM category"></picture></a>
 
 ### Config Builder
 
 The ablation explorer: each point is an evaluated checkpoint, the ringed ones are the checkpoints kept at the end of a generation, the dashed line is Base.
 
-[![Config Builder, ablation explorer](docs/builder.png)](https://crypto-frontier-workbench.lovable.app/builder)
+<a href="https://crypto-frontier-workbench.lovable.app/builder"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/builder-dark.png"><img src="docs/builder.png" alt="Config Builder, ablation explorer"></picture></a>
 
 ## Data
 
