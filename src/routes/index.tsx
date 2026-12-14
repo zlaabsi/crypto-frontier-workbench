@@ -9,6 +9,7 @@ import { Reveal } from "@/components/Reveal";
 import { benchmarks, dpo, fmt, halo, orderedGenerations, type Step } from "@/data";
 
 const DESC = "Companion workbench to the Crypto-Frontier writeup: a Gemma 4 mixture-of-experts model post-trained for defensive and post-quantum cryptography.";
+const OG_IMAGE = "https://crypto-frontier-workbench.lovable.app/og.png";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -17,7 +18,11 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Crypto-Frontier Workbench" },
       { property: "og:description", content: DESC },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { property: "og:image", content: OG_IMAGE },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: OG_IMAGE },
     ],
   }),
   component: Home,
