@@ -1,7 +1,7 @@
 # Roadmap
 
-- [x] Add the computed lattice hero, entrance and pointer interaction to the home page.
-- [x] Test lattice geometry and verify the hero across themes and viewport sizes.
+- [x] Replace the lattice band and caption with the centred seven-cell emblem.
+- [x] Update geometry tests and verify the emblem across themes and viewport sizes.
 
 - [x] Gate entrances by comfortable viewport visibility, visible-only safety, and initial-load delay.
 - [x] Test viewport rules and verify stepwise home-page scrolling at desktop and phone sizes.

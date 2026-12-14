@@ -246,21 +246,17 @@
     .glossary-entry { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   }
 
-  .lattice-hero { margin: 28px 0 32px; }
-  .lattice-fine-edge { fill: none; stroke: var(--ol-rule); stroke-width: 0.75; }
-  .lattice-fine-point { fill: var(--ol-muted); }
-  .lattice-coarse-edge { fill: none; stroke: var(--ol-ink); stroke-width: 1.5; stroke-linejoin: round; }
+  .lattice-hero { display: flow-root; --lattice-fine-edge: var(--ol-ink2); --lattice-node: #d6d3c8; }
+  :root[data-theme="dark"] .lattice-hero { --lattice-fine-edge: var(--ol-muted); --lattice-node: #5a5852; }
+  .lattice-emblem { display: block; width: min(100%, 430px); height: auto; margin: 8px auto 36px; }
+  .lattice-fine-edge { fill: none; stroke: var(--lattice-fine-edge); stroke-width: 2; stroke-linecap: round; opacity: 0.75; }
+  .lattice-fine-point { fill: var(--lattice-node); }
+  .lattice-coarse-edge { fill: none; stroke-width: 6.5; stroke-linecap: round; }
+  .lattice-direction-0 { stroke: var(--c-v2); }
+  .lattice-direction-60 { stroke: var(--c-v3); }
+  .lattice-direction-120 { stroke: var(--c-v1); }
   .lattice-coarse-point { fill: var(--ol-ink); }
-  .lattice-accent-cell, .lattice-pointer-cell { fill: var(--c-v4); fill-opacity: 0.08; }
-  .lattice-noisy-point { fill: var(--c-v4); }
-  .lattice-error-line { fill: none; stroke: var(--c-v4); stroke-width: 1.25; }
-  .lattice-pointer { opacity: 0; pointer-events: none; }
-  .lattice-pointer-line { fill: none; stroke: var(--c-v4); stroke-width: 1; }
-  @media (hover: hover) {
-    .lattice-pointer { transition: opacity 150ms; }
-    .lattice-pointer[data-active="true"] { opacity: 1; }
-  }
-  @media (max-width: 640px) { .lattice-hero { margin-bottom: 24px; } }
+  @media (max-width: 640px) { .lattice-emblem { margin-bottom: 28px; } }
 
   /* Final states remain visible unless pre-paint JavaScript opts into an entrance. */
   @keyframes reveal-fade { from { opacity: 0; } to { opacity: 1; } }
@@ -324,25 +320,18 @@
   }
   [data-reveal-fast="true"] [data-reveal].is-in[data-reveal-entering] [data-reveal-animate][data-reveal-label] { animation-duration: 150ms; animation-delay: 350ms; }
 
-  [data-reveal].lattice-hero.is-in[data-reveal-entering] [data-reveal-animate][data-reveal-cell] {
-    animation-duration: 200ms; animation-delay: var(--hero-delay, 0ms);
-  }
+  html.js-reveal [data-reveal].lattice-hero:not(.is-in) [data-reveal-dot] { transform: scale(0.3); }
+  [data-reveal].lattice-hero.is-in[data-reveal-entering] [data-reveal-animate].lattice-fine-edge,
   [data-reveal].lattice-hero.is-in[data-reveal-entering] [data-reveal-animate].lattice-coarse-edge {
-    animation-duration: 500ms; animation-delay: var(--hero-delay, 600ms);
-  }
-  [data-reveal].lattice-hero.is-in[data-reveal-entering] [data-reveal-animate].lattice-error-line {
-    animation-duration: 250ms; animation-delay: var(--hero-delay, 1550ms);
+    animation-name: reveal-line; animation-duration: 700ms; animation-delay: var(--hero-delay, 0ms);
   }
   [data-reveal].lattice-hero.is-in[data-reveal-entering] [data-reveal-animate][data-reveal-dot] {
-    animation-duration: 350ms; animation-delay: var(--hero-delay, 1100ms);
+    animation-name: lattice-node; animation-duration: 400ms; animation-delay: var(--hero-delay, 0ms);
   }
-  @keyframes lattice-noise {
-    0% { transform: translate(0, 0); }
-    5% { transform: translate(var(--noise-x), var(--noise-y)); }
-    10%, 100% { transform: translate(0, 0); }
+  @keyframes lattice-node {
+    from { opacity: 0; transform: scale(0.3); }
+    to { opacity: 1; transform: none; }
   }
-  .lattice-hero.is-in:not([data-reveal-entering]) .lattice-noisy-loop { animation: lattice-noise 6s ease-in-out infinite; }
-  @media print { .lattice-noisy-loop { animation: none !important; } }
 
   @media print, (prefers-reduced-motion: reduce) {
     [data-reveal] [data-reveal-animate] { animation: none !important; }
