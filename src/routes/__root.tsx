@@ -106,7 +106,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     scripts: [
       {
-        children: `(function(){try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.setAttribute("data-theme",t)}catch(e){}})();`,
+        children: `document.documentElement.classList.add("js-reveal");(function(){try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.setAttribute("data-theme",t)}catch(e){}})();`,
       },
     ],
   }),
@@ -121,6 +121,7 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
+        <noscript><style>{`[data-reveal] [data-reveal-axis], [data-reveal] [data-reveal-label], [data-reveal] [data-reveal-cell], [data-reveal] [data-reveal-dot] { opacity: 1 !important; } [data-reveal] [data-reveal-bar], [data-reveal] [data-reveal-dot] { transform: none !important; } [data-reveal] [data-reveal-line] { stroke-dashoffset: 0 !important; } [data-reveal] [data-reveal-animate] { animation: none !important; }`}</style></noscript>
       </head>
       <body>
         {children}

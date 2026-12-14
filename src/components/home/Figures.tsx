@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { benchmarks, dpo, fmt, halo, nameOf, orderedGenerations, seriesColor, traces, MODEL_ORDER, type CtfAnswer, type Generation } from "@/data";
 import { EmptyState } from "../SiteShell";
 import { Gloss } from "../Glossary";
-import { barDelay, cellDelay, Reveal, useReveal } from "../Reveal";
+import { barDelay, columnDelay, Reveal, useReveal } from "../Reveal";
 
 export function Figure({ n, caption, children }: { n: number; caption: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -102,14 +102,14 @@ export function CtfMini() {
   return (
     <div className="text-[13px]">
       <p className="m-0 mb-2 font-mono text-[12.5px] text-ink break-all" data-reveal-label="">{h.id}</p>
-      {present.map((m, mi) => {
+      {present.map((m) => {
         const a = rec[m];
         return (
           <div key={m} className="grid items-center gap-2 py-0.5" style={{ gridTemplateColumns: "28px auto minmax(0,1fr)" }}>
             <span className="text-ink2" data-reveal-label="">{nameOf(m)}</span>
             <span className="inline-flex gap-[2px]" aria-label={`${fmt(a?.turns)} turns`}>
               {Array.from({ length: SLOTS }, (_, i) => (
-                <span key={i} data-reveal-cell="" className="inline-block h-2.5 w-2.5 rounded-[1px]" style={{ ...(a?.turns !== undefined && i < a.turns ? { background: seriesColor(m) } : { background: "var(--ol-grid)", border: "0.6px solid var(--ol-rule)" }), ...cellDelay(mi * SLOTS + i, present.length * SLOTS) }} />
+                <span key={i} data-reveal-cell="" className="inline-block h-2.5 w-2.5 rounded-[1px]" style={{ ...(a?.turns !== undefined && i < a.turns ? { background: seriesColor(m) } : { background: "var(--ol-grid)", border: "0.6px solid var(--ol-rule)" }), ...columnDelay(i, SLOTS) }} />
               ))}
             </span>
             <span className="text-ink" data-reveal-label="">{a?.solved === undefined ? "\u2013" : a.solved ? "solved" : "not solved"}</span>

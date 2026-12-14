@@ -31,3 +31,4 @@ use the editor.
 
 - All displayed values come from src/data/*.json via src/data/index.ts; render missing values with fmt() (en dash). Why: the data files are the single source of truth.
 - Theme uses data-theme on <html> set by an inline head script; Tailwind `dark:` targets it. Why: no flash and matches the writeup's palette.
+- Chart entrances use keyframes on a mount-time snapshot of marks, with pre-paint JS opt-in and a bounded entrance window. Why: warm reloads animate reliably without replaying newly filtered marks.

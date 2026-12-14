@@ -234,95 +234,76 @@
     .glossary-entry { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   }
 
-  /* Chart entrances: final geometry is the default; JS alone can opt into hidden starts. */
-  [data-reveal-axis] {
-    opacity: 1;
-    transition: opacity 250ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  [data-reveal-bar] {
-    transform: none;
-    transform-box: fill-box;
-    transform-origin: center bottom;
-    transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
-    transition-delay: min(calc(150ms + var(--reveal-delay, 0ms)), 500ms);
-  }
-  [data-reveal-bar="x"] { transform: none; transform-origin: left center; }
-  [data-reveal-line] {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 0;
-    transition: stroke-dashoffset 900ms cubic-bezier(0.22, 1, 0.36, 1) 150ms;
-  }
-  [data-reveal-dot] {
-    opacity: 1;
-    transform: none;
-    transform-box: fill-box;
-    transform-origin: center;
-    transition:
-      opacity 350ms cubic-bezier(0.22, 1, 0.36, 1),
-      transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
-    transition-delay: min(calc(var(--reveal-dot-delay, 300ms) + var(--reveal-delay, 0ms)), 850ms);
-  }
-  [data-reveal-cell] {
-    opacity: 1;
-    transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
-    transition-delay: var(--reveal-delay, 0ms);
-  }
-  [data-reveal-label] {
-    opacity: 1;
-    transition: opacity 250ms cubic-bezier(0.22, 1, 0.36, 1) 950ms;
-  }
+  /* Final states remain visible unless pre-paint JavaScript opts into an entrance. */
+  @keyframes reveal-fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes reveal-bar-y { from { transform: scaleY(0); } to { transform: none; } }
+  @keyframes reveal-bar-x { from { transform: scaleX(0); } to { transform: none; } }
+  @keyframes reveal-line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes reveal-dot { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+
+  [data-reveal-axis], [data-reveal-cell], [data-reveal-label], [data-reveal-dot] { opacity: 1; }
+  [data-reveal-bar] { transform: none; transform-box: fill-box; transform-origin: center bottom; }
+  [data-reveal-bar="x"] { transform-origin: left center; }
+  [data-reveal-dot] { transform: none; transform-box: fill-box; transform-origin: center; }
+  [data-reveal-line] { stroke-dashoffset: 0; }
+
   html.js-reveal [data-reveal]:not(.is-in) [data-reveal-axis],
   html.js-reveal [data-reveal]:not(.is-in) [data-reveal-label],
   html.js-reveal [data-reveal]:not(.is-in) [data-reveal-cell] { opacity: 0; }
   html.js-reveal [data-reveal]:not(.is-in) [data-reveal-bar] { transform: scaleY(0); }
   html.js-reveal [data-reveal]:not(.is-in) [data-reveal-bar="x"] { transform: scaleX(0); }
-  html.js-reveal [data-reveal]:not(.is-in) [data-reveal-line] { stroke-dashoffset: 1; }
+  html.js-reveal [data-reveal]:not(.is-in) [data-reveal-line] { stroke-dasharray: 1; stroke-dashoffset: 1; }
   html.js-reveal [data-reveal]:not(.is-in) [data-reveal-dot] { opacity: 0; transform: scale(0.6); }
 
-  [data-reveal].is-settled [data-reveal-axis],
-  [data-reveal].is-settled [data-reveal-bar],
-  [data-reveal].is-settled [data-reveal-line],
-  [data-reveal].is-settled [data-reveal-dot],
-  [data-reveal].is-settled [data-reveal-cell],
-  [data-reveal].is-settled [data-reveal-label] { transition: none; }
-  [data-reveal].is-settled [data-reveal-axis],
-  [data-reveal].is-settled [data-reveal-label],
-  [data-reveal].is-settled [data-reveal-cell],
-  [data-reveal].is-settled [data-reveal-dot] { opacity: revert-layer; }
-  [data-reveal].is-settled [data-reveal-bar],
-  [data-reveal].is-settled [data-reveal-dot] { transform: revert-layer; }
-  [data-reveal].is-settled [data-reveal-line] {
-    stroke-dasharray: revert-layer;
-    stroke-dashoffset: revert-layer;
+  [data-reveal].is-in[data-reveal-entering] [data-reveal-animate] {
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    animation-fill-mode: both;
+    animation-iteration-count: 1;
+  }
+  [data-reveal].is-in[data-reveal-entering] [data-reveal-animate][data-reveal-axis] {
+    animation-name: reveal-fade; animation-duration: 250ms;
+  }
+  [data-reveal].is-in[data-reveal-entering] [data-reveal-animate][data-reveal-bar] {
+    animation-name: reveal-bar-y; animation-duration: 600ms;
+    animation-delay: min(calc(150ms + var(--reveal-delay, 0ms)), 500ms);
+  }
+  [data-reveal].is-in[data-reveal-entering] [data-reveal-animate][data-reveal-bar="x"] { animation-name: reveal-bar-x; }
+  [data-reveal].is-in[data-reveal-entering] [data-reveal-animate][data-reveal-line] {
+    stroke-dasharray: 1; animation-name: reveal-line; animation-duration: 900ms; animation-delay: 150ms;
+  }
+  [data-reveal].is-in[data-reveal-entering] [data-reveal-animate][data-reveal-dot] {
+    animation-name: reveal-dot; animation-duration: 350ms;
+    animation-delay: min(calc(var(--reveal-dot-delay, 300ms) + var(--reveal-delay, 0ms)), 850ms);
+  }
+  [data-reveal].is-in[data-reveal-entering] [data-reveal-animate][data-reveal-cell] {
+    animation-name: reveal-fade; animation-duration: 200ms; animation-delay: var(--reveal-delay, 0ms);
+  }
+  [data-reveal].is-in[data-reveal-entering] [data-reveal-animate][data-reveal-label] {
+    animation-name: reveal-fade; animation-duration: 250ms; animation-delay: 950ms;
   }
 
-  /* Arena tab replays are compressed to 500ms; other interactions keep their revealed state. */
-  [data-reveal-fast="true"] [data-reveal-axis] { transition-duration: 120ms; }
-  [data-reveal-fast="true"] [data-reveal-bar] {
-    transition-duration: 220ms;
-    transition-delay: min(calc(40ms + var(--reveal-delay, 0ms)), 220ms);
+  /* Fast tab entrances retain the same mark choreography. */
+  [data-reveal-fast="true"] [data-reveal].is-in[data-reveal-entering] [data-reveal-animate][data-reveal-axis] { animation-duration: 120ms; }
+  [data-reveal-fast="true"] [data-reveal].is-in[data-reveal-entering] [data-reveal-animate][data-reveal-bar] {
+    animation-duration: 220ms; animation-delay: min(calc(40ms + var(--reveal-delay, 0ms)), 220ms);
   }
-  [data-reveal-fast="true"] [data-reveal-line] { transition-duration: 300ms; transition-delay: 40ms; }
-  [data-reveal-fast="true"] [data-reveal-dot] {
-    transition-duration: 180ms;
-    transition-delay: min(calc(100ms + var(--reveal-delay, 0ms)), 250ms);
+  [data-reveal-fast="true"] [data-reveal].is-in[data-reveal-entering] [data-reveal-animate][data-reveal-line] { animation-duration: 300ms; animation-delay: 40ms; }
+  [data-reveal-fast="true"] [data-reveal].is-in[data-reveal-entering] [data-reveal-animate][data-reveal-dot] {
+    animation-duration: 180ms; animation-delay: min(calc(100ms + var(--reveal-delay, 0ms)), 250ms);
   }
-  [data-reveal-fast="true"] [data-reveal-cell] {
-    transition-duration: 150ms;
-    transition-delay: min(var(--reveal-delay, 0ms), 250ms);
+  [data-reveal-fast="true"] [data-reveal].is-in[data-reveal-entering] [data-reveal-animate][data-reveal-cell] {
+    animation-delay: var(--reveal-fast-delay, min(var(--reveal-delay, 0ms), 250ms));
   }
-  [data-reveal-fast="true"] [data-reveal-label] { transition-duration: 150ms; transition-delay: 350ms; }
+  [data-reveal-fast="true"] [data-reveal].is-in[data-reveal-entering] [data-reveal-animate][data-reveal-label] { animation-duration: 150ms; animation-delay: 350ms; }
 
   @media print, (prefers-reduced-motion: reduce) {
+    [data-reveal] [data-reveal-animate] { animation: none !important; }
     html.js-reveal [data-reveal] [data-reveal-axis],
     html.js-reveal [data-reveal] [data-reveal-label],
     html.js-reveal [data-reveal] [data-reveal-cell],
-    html.js-reveal [data-reveal] [data-reveal-dot] { opacity: revert-layer !important; }
+    html.js-reveal [data-reveal] [data-reveal-dot] { opacity: 1 !important; }
     html.js-reveal [data-reveal] [data-reveal-bar],
-    html.js-reveal [data-reveal] [data-reveal-dot] { transform: revert-layer !important; }
-    html.js-reveal [data-reveal] [data-reveal-line] {
-      stroke-dasharray: revert-layer !important;
-      stroke-dashoffset: revert-layer !important;
-    }
+    html.js-reveal [data-reveal] [data-reveal-dot] { transform: none !important; }
+    html.js-reveal [data-reveal] [data-reveal-line] { stroke-dasharray: revert-layer !important; stroke-dashoffset: 0 !important; }
   }
 }

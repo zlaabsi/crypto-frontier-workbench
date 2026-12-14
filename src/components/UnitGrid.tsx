@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { cellDelay, useReveal } from "./Reveal";
+import { columnDelay, useReveal } from "./Reveal";
 
 export interface UnitCell { id: string; on: boolean; tip: string; mark?: boolean }
 export interface UnitRow { key: string; label: string; color: string; cells: UnitCell[] }
@@ -70,13 +70,13 @@ export function UnitGrid({ rows, perLine = 45, size = 10, gap = 2, labelWidth = 
                 rx={1}
                 tabIndex={i === active ? 0 : -1}
                 aria-label={c.tip}
-                style={{ ...(c.on ? { fill: color } : { fill: "var(--ol-grid)", stroke: "var(--ol-rule)", strokeWidth: 0.6 }), ...cellDelay(i, flat.length) }}
+                style={{ ...(c.on ? { fill: color } : { fill: "var(--ol-grid)", stroke: "var(--ol-rule)", strokeWidth: 0.6 }), ...columnDelay((x - labelWidth) / step, cols) }}
                 onMouseEnter={(e) => show(e.currentTarget, c.tip)}
                 onMouseLeave={() => setTip(null)}
                 onFocus={(e) => { setActive(i); show(e.currentTarget, c.tip); }}
                 onBlur={() => setTip(null)}
               />
-              {c.mark ? <rect data-reveal-cell="" style={{ fill: "var(--c-bad)", ...cellDelay(i, flat.length) }} x={x + size - 3} y={cy} width={3} height={3} pointerEvents="none" /> : null}
+              {c.mark ? <rect data-reveal-cell="" style={{ fill: "var(--c-bad)", ...columnDelay((x - labelWidth) / step, cols) }} x={x + size - 3} y={cy} width={3} height={3} pointerEvents="none" /> : null}
             </g>
           ))}
         </svg>

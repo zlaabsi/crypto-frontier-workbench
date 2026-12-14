@@ -19,27 +19,75 @@ export function useReveal<T extends HTMLElement | SVGElement>(): { ref: RefObjec
 
     if (prefersReducedMotion() || typeof IntersectionObserver === "undefined") {
       setIsIn(true);
+      setIsSettled(true);
       return;
     }
 
     let revealed = false;
+    let queued = false;
+    let frame = 0;
+    let mountFrame = 0;
+    let stopEntrance: (() => void) | undefined;
+    let finish: ReturnType<typeof setTimeout> | undefined;
     let safety: ReturnType<typeof setTimeout> | undefined;
-    const reveal = () => {
+    const reveal = (animate = true) => {
       if (revealed) return;
       revealed = true;
+      if (animate) {
+        // Snapshot only this root's existing marks. Later filter/slider marks never enter.
+        const marks = Array.from(element.querySelectorAll<HTMLElement | SVGElement>("[data-reveal-axis], [data-reveal-bar], [data-reveal-line], [data-reveal-dot], [data-reveal-cell], [data-reveal-label]"))
+          .filter((mark) => mark.closest("[data-reveal]") === element);
+        marks.forEach((mark) => mark.setAttribute("data-reveal-animate", ""));
+        element.setAttribute("data-reveal-entering", "");
+        const settle = () => {
+          element.removeAttribute("data-reveal-entering");
+          marks.forEach((mark) => mark.removeAttribute("data-reveal-animate"));
+          setIsSettled(true);
+        };
+        const started = () => {
+          element.removeEventListener("animationstart", started);
+          if (finish !== undefined) clearTimeout(finish);
+          finish = setTimeout(settle, element.closest('[data-reveal-fast="true"]') ? 500 : 1200);
+        };
+        element.addEventListener("animationstart", started);
+        stopEntrance = () => element.removeEventListener("animationstart", started);
+        // Retire even if rendering is suspended; normal retirement starts at the first painted animation.
+        finish = setTimeout(settle, 2500);
+      } else {
+        setIsSettled(true);
+      }
       setIsIn(true);
       observer.unobserve(element);
       if (safety !== undefined) clearTimeout(safety);
     };
+    const scheduleReveal = () => {
+      if (queued || revealed) return;
+      queued = true;
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => reveal(element.getBoundingClientRect().bottom > 0));
+      });
+    };
     const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.25)) reveal();
+      if (entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.25)) scheduleReveal();
     }, { threshold: 0.25 });
     observer.observe(element);
-    safety = setTimeout(reveal, 2500);
+    // Scroll restoration can leave earlier graphics entirely above the viewport.
+    mountFrame = requestAnimationFrame(() => {
+      mountFrame = requestAnimationFrame(() => {
+        if (element.getBoundingClientRect().bottom <= 0) reveal(false);
+      });
+    });
+    safety = setTimeout(() => reveal(), 2500);
 
     return () => {
       observer.disconnect();
+      cancelAnimationFrame(frame);
+      cancelAnimationFrame(mountFrame);
       if (safety !== undefined) clearTimeout(safety);
+      if (finish !== undefined) clearTimeout(finish);
+      stopEntrance?.();
+      element.removeAttribute("data-reveal-entering");
+      element.querySelectorAll("[data-reveal-animate]").forEach((mark) => mark.removeAttribute("data-reveal-animate"));
     };
   }, []);
 
@@ -70,4 +118,10 @@ export function barDelay(index: number): CSSProperties {
 export function cellDelay(index: number, total: number): CSSProperties {
   const delay = total <= 1 ? 0 : Math.min(400, (index * 400) / (total - 1));
   return { "--reveal-delay": `${delay}ms` } as CSSProperties;
+}
+
+/** Horizontal wipes share a delay across rows, with proportional normal/fast caps. */
+export function columnDelay(column: number, columns: number): CSSProperties {
+  const progress = columns <= 1 ? 0 : Math.max(0, Math.min(1, column / (columns - 1)));
+  return { "--reveal-delay": `${progress * 400}ms`, "--reveal-fast-delay": `${progress * 250}ms` } as CSSProperties;
 }

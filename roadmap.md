@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Replace transition entrances with snapshot-scoped keyframes and verify repeated reloads.
+- [x] Use column-based wipes in UnitGrid and the home CTF miniature; verify timing and fallbacks.
+
 - [x] Add the shared viewport reveal hook, motion tokens, and fallbacks.
 - [x] Apply mark-specific entrances to every home, Arena, and Builder graphic.
 - [x] Replay only Arena suite changes with the shorter timing.
