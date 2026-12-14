@@ -38,7 +38,7 @@ function ArenaPage() {
     <div className="page-wide" data-reveal-fast={suiteChanged ? "true" : undefined}>
       <GlossScope>
       <h1 className="page-title"><Gloss>Before / After Trace Arena</Gloss></h1>
-      <p className="mt-0" style={{ marginBottom: "var(--content-gap)" }}>
+      <p className="tool-intro">
         <Gloss>Base is the model as Google released it; V1 to V4 are the checkpoints saved at the end of each generation of post-training. Each suite below is a fixed set of test items.</Gloss>
       </p>
       <div className="mb-6">

@@ -102,6 +102,12 @@
   .page-main > ul, .page-main > ol { margin: 0 0 var(--content-gap); }
   .page-main > ul > li + li, .page-main > ol > li + li { margin-top: 6px; }
   .suite-desc { min-height: 2.75em; }
+  .tool-intro { margin: 0 0 32px; }
+  .tool-controls { margin: 0 0 24px; }
+  @media (max-width: 640px) {
+    .tool-intro { margin-bottom: 24px; }
+    .tool-controls { margin-bottom: 20px; }
+  }
   .page-title { font-size: 40px; line-height: 1.2; font-weight: 700; margin: 0 0 var(--content-gap); }
   .section-h2 {
     font-size: 36px; line-height: 1.25; font-weight: 600;
