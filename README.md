@@ -6,6 +6,15 @@ Live at **https://crypto-frontier-workbench.lovable.app**
 
 Team lead: [@zlaabsi](https://github.com/zlaabsi)
 
+<p align="center">
+  <a href="https://crypto-frontier-workbench.lovable.app">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/lattice-dark.svg">
+      <img src="docs/lattice-light.svg" alt="Two nested hexagonal lattices: seven large cells, and nineteen small cells at the centre" width="360">
+    </picture>
+  </a>
+</p>
+
 <a href="https://crypto-frontier-workbench.lovable.app"><img src="docs/figure-1.png" alt="Figure 1 of the home page: the score of Base and of the four checkpoints on the five suites" width="640"></a>
 
 Crypto-Frontier is a post-trained version of `google/gemma-4-26B-A4B-it` for defensive and post-quantum cryptography, made with [White Circle Halo](https://github.com/whitecircle/halo) 1.3.0 for the White Circle Halo competition (track `ft-gemma`). The model, its datasets and the writeup are released separately:
@@ -46,7 +55,7 @@ The ablation explorer: each point is an evaluated checkpoint, the ringed ones ar
 
 ## Data
 
-Every number on the site is read from five JSON files in `src/data/`. No component holds a result.
+Every number on the site is read from five JSON files in `src/data/`; a sixth, `glossary.json`, holds the definitions shown when a dotted term is opened. No component holds a result.
 
 | File | Content | Derived from |
 |---|---|---|
