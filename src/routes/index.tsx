@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { EmptyState } from "@/components/SiteShell";
 import { LineChart } from "@/components/builder/AbChart";
 import { CtfMini, DpoMini, Figure, ScatterMini, StagesFigure, SuitesFigure } from "@/components/home/Figures";
+import { LatticeHero } from "@/components/home/LatticeHero";
 import { Gloss, GlossaryDetails, GlossScope } from "@/components/Glossary";
 import { Reveal } from "@/components/Reveal";
 import { benchmarks, dpo, fmt, halo, orderedGenerations, type Step } from "@/data";
@@ -79,6 +80,8 @@ function Home() {
           <Gloss> · White Circle Halo competition, ft-gemma track · Team lead: </Gloss>
           <a className="tc-link" href="https://github.com/zlaabsi">@zlaabsi</a>
         </p>
+
+        <LatticeHero />
 
         <p>
           <Gloss>Crypto-Frontier is a post-trained version of </Gloss><HfName name={halo.base_model} />

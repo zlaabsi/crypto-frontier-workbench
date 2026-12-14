@@ -246,6 +246,22 @@
     .glossary-entry { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   }
 
+  .lattice-hero { margin: 28px 0 32px; }
+  .lattice-fine-edge { fill: none; stroke: var(--ol-rule); stroke-width: 0.75; }
+  .lattice-fine-point { fill: var(--ol-muted); }
+  .lattice-coarse-edge { fill: none; stroke: var(--ol-ink); stroke-width: 1.5; stroke-linejoin: round; }
+  .lattice-coarse-point { fill: var(--ol-ink); }
+  .lattice-accent-cell, .lattice-pointer-cell { fill: var(--c-v4); fill-opacity: 0.08; }
+  .lattice-noisy-point { fill: var(--c-v4); }
+  .lattice-error-line { fill: none; stroke: var(--c-v4); stroke-width: 1.25; }
+  .lattice-pointer { opacity: 0; pointer-events: none; }
+  .lattice-pointer-line { fill: none; stroke: var(--c-v4); stroke-width: 1; }
+  @media (hover: hover) {
+    .lattice-pointer { transition: opacity 150ms; }
+    .lattice-pointer[data-active="true"] { opacity: 1; }
+  }
+  @media (max-width: 640px) { .lattice-hero { margin-bottom: 24px; } }
+
   /* Final states remain visible unless pre-paint JavaScript opts into an entrance. */
   @keyframes reveal-fade { from { opacity: 0; } to { opacity: 1; } }
   @keyframes reveal-bar-y { from { transform: scaleY(0); } to { transform: none; } }
@@ -307,6 +323,26 @@
     animation-delay: var(--reveal-fast-delay, min(var(--reveal-delay, 0ms), 250ms));
   }
   [data-reveal-fast="true"] [data-reveal].is-in[data-reveal-entering] [data-reveal-animate][data-reveal-label] { animation-duration: 150ms; animation-delay: 350ms; }
+
+  [data-reveal].lattice-hero.is-in[data-reveal-entering] [data-reveal-animate][data-reveal-cell] {
+    animation-duration: 200ms; animation-delay: var(--hero-delay, 0ms);
+  }
+  [data-reveal].lattice-hero.is-in[data-reveal-entering] [data-reveal-animate].lattice-coarse-edge {
+    animation-duration: 500ms; animation-delay: var(--hero-delay, 600ms);
+  }
+  [data-reveal].lattice-hero.is-in[data-reveal-entering] [data-reveal-animate].lattice-error-line {
+    animation-duration: 250ms; animation-delay: var(--hero-delay, 1550ms);
+  }
+  [data-reveal].lattice-hero.is-in[data-reveal-entering] [data-reveal-animate][data-reveal-dot] {
+    animation-duration: 350ms; animation-delay: var(--hero-delay, 1100ms);
+  }
+  @keyframes lattice-noise {
+    0% { transform: translate(0, 0); }
+    5% { transform: translate(var(--noise-x), var(--noise-y)); }
+    10%, 100% { transform: translate(0, 0); }
+  }
+  .lattice-hero.is-in:not([data-reveal-entering]) .lattice-noisy-loop { animation: lattice-noise 6s ease-in-out infinite; }
+  @media print { .lattice-noisy-loop { animation: none !important; } }
 
   @media print, (prefers-reduced-motion: reduce) {
     [data-reveal] [data-reveal-animate] { animation: none !important; }

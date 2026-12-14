@@ -84,7 +84,11 @@ export function useReveal<T extends HTMLElement | SVGElement>(): { ref: RefObjec
         const started = () => {
           element.removeEventListener("animationstart", started);
           if (finish !== undefined) clearTimeout(finish);
-          finish = setTimeout(settle, element.closest('[data-reveal-fast="true"]') ? 500 : 1200);
+          const requestedWindow = Number(element.getAttribute("data-reveal-duration"));
+          const entranceWindow = Number.isFinite(requestedWindow) && requestedWindow > 0
+            ? requestedWindow
+            : element.closest('[data-reveal-fast="true"]') ? 500 : 1200;
+          finish = setTimeout(settle, entranceWindow);
         };
         element.addEventListener("animationstart", started);
         stopEntrance = () => element.removeEventListener("animationstart", started);
