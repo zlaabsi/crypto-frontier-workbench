@@ -7,12 +7,10 @@ Live at **https://crypto-frontier-workbench.lovable.app**
 Team lead: [@zlaabsi](https://github.com/zlaabsi)
 
 <p align="center">
-  <a href="https://crypto-frontier-workbench.lovable.app">
-    <img src="docs/lattice-light.svg#gh-light-mode-only" alt="Two nested hexagonal lattices: seven large cells, and nineteen small cells at the centre" width="360"><img src="docs/lattice-dark.svg#gh-dark-mode-only" alt="Two nested hexagonal lattices: seven large cells, and nineteen small cells at the centre" width="360">
-  </a>
+  <a href="https://crypto-frontier-workbench.lovable.app/#gh-light-mode-only"><img src="docs/lattice-light.svg" alt="Two nested hexagonal lattices: seven large cells, and nineteen small cells at the centre" width="360"></a><a href="https://crypto-frontier-workbench.lovable.app/#gh-dark-mode-only"><img src="docs/lattice-dark.svg" alt="Two nested hexagonal lattices: seven large cells, and nineteen small cells at the centre" width="360"></a>
 </p>
 
-<a href="https://crypto-frontier-workbench.lovable.app"><img src="docs/figure-1.png#gh-light-mode-only" alt="Figure 1 of the home page: the score of Base and of the four checkpoints on the five suites" width="640"><img src="docs/figure-1-dark.png#gh-dark-mode-only" alt="Figure 1 of the home page: the score of Base and of the four checkpoints on the five suites" width="640"></a>
+<a href="https://crypto-frontier-workbench.lovable.app/#gh-light-mode-only"><img src="docs/figure-1.png" alt="Figure 1 of the home page: the score of Base and of the four checkpoints on the five suites" width="640"></a><a href="https://crypto-frontier-workbench.lovable.app/#gh-dark-mode-only"><img src="docs/figure-1-dark.png" alt="Figure 1 of the home page: the score of Base and of the four checkpoints on the five suites" width="640"></a>
 
 Crypto-Frontier is a post-trained version of `google/gemma-4-26B-A4B-it` for defensive and post-quantum cryptography, made with [White Circle Halo](https://github.com/whitecircle/halo) 1.3.0 for the White Circle Halo competition (track `ft-gemma`). The model, its datasets and the writeup are released separately:
 
@@ -36,19 +34,19 @@ The home page gives the context, three figures and the table of the five checkpo
 
 Base, V3 and V4 on the same CryptoBench snippet, each with its verdict and its explanation. V1 and V2 kept a verdict only.
 
-<a href="https://crypto-frontier-workbench.lovable.app/arena"><img src="docs/arena.png#gh-light-mode-only" alt="Trace Arena, CryptoBench suite"><img src="docs/arena-dark.png#gh-dark-mode-only" alt="Trace Arena, CryptoBench suite"></a>
+<a href="https://crypto-frontier-workbench.lovable.app/arena/#gh-light-mode-only"><img src="docs/arena.png" alt="Trace Arena, CryptoBench suite"></a><a href="https://crypto-frontier-workbench.lovable.app/arena/#gh-dark-mode-only"><img src="docs/arena-dark.png" alt="Trace Arena, CryptoBench suite"></a>
 
 ### DPO Explorer
 
 One preference pair: the shared prefix, then the chosen answer beside the rejected one.
 
-<a href="https://crypto-frontier-workbench.lovable.app/dpo"><img src="docs/dpo.png#gh-light-mode-only" alt="DPO Explorer, one pair of the ML-KEM category"><img src="docs/dpo-dark.png#gh-dark-mode-only" alt="DPO Explorer, one pair of the ML-KEM category"></a>
+<a href="https://crypto-frontier-workbench.lovable.app/dpo/#gh-light-mode-only"><img src="docs/dpo.png" alt="DPO Explorer, one pair of the ML-KEM category"></a><a href="https://crypto-frontier-workbench.lovable.app/dpo/#gh-dark-mode-only"><img src="docs/dpo-dark.png" alt="DPO Explorer, one pair of the ML-KEM category"></a>
 
 ### Config Builder
 
 The ablation explorer: each point is an evaluated checkpoint, the ringed ones are the checkpoints kept at the end of a generation, the dashed line is Base.
 
-<a href="https://crypto-frontier-workbench.lovable.app/builder"><img src="docs/builder.png#gh-light-mode-only" alt="Config Builder, ablation explorer"><img src="docs/builder-dark.png#gh-dark-mode-only" alt="Config Builder, ablation explorer"></a>
+<a href="https://crypto-frontier-workbench.lovable.app/builder/#gh-light-mode-only"><img src="docs/builder.png" alt="Config Builder, ablation explorer"></a><a href="https://crypto-frontier-workbench.lovable.app/builder/#gh-dark-mode-only"><img src="docs/builder-dark.png" alt="Config Builder, ablation explorer"></a>
 
 ## Data
 
